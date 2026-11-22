@@ -67,7 +67,7 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow: string; titl
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <div className="wrap">
+      <div className="wrap hero-grid">
         <div className="hero-copy">
           <p className="hero-eyebrow rise">{site.name}</p>
           <h1 id="hero-title" className="rise" style={{ ["--d" as string]: 1 }}>
@@ -97,6 +97,7 @@ export function Hero() {
             ))}
           </ul>
         </div>
+        <div className="hero-aside" aria-hidden="true" />
       </div>
     </section>
   );
