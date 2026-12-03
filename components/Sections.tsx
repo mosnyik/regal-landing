@@ -64,24 +64,20 @@ export function Hero() {
     <section className="hero" aria-labelledby="hero-title">
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <p className="hero-eyebrow rise">{site.name}</p>
-          <h1 id="hero-title" className="rise" style={{ ["--d" as string]: 1 }}>
-            GRC Academy
+          <h1 id="hero-title" className="rise">
+            {site.name}
           </h1>
-          <p className="hero-promise rise" style={{ ["--d" as string]: 2 }}>
-            Governance, Risk and Compliance
-          </p>
-          <p className="hero-lede rise" style={{ ["--d" as string]: 3 }}>
+          <p className="hero-lede rise" style={{ ["--d" as string]: 1 }}>
             Live, hands-on GRC training led by experienced professionals. Built for career changers and anyone
-            moving into cybersecurity.
+            transitioning into cybersecurity.
           </p>
-          <div className="hero-actions rise" style={{ ["--d" as string]: 4 }}>
+          <div className="hero-actions rise" style={{ ["--d" as string]: 2 }}>
             <Link className="btn btn-lg btn-outline" href="/programs">
-              See the curriculum {Icons.arrowRight}
+              Focus {Icons.arrowRight}
             </Link>
             <EnrolButton className="btn btn-lg" icon={Icons.arrowRight} />
           </div>
-          <ul className="hero-points rise" style={{ ["--d" as string]: 5 }}>
+          <ul className="hero-points rise" style={{ ["--d" as string]: 3 }}>
             {heroPoints.map((p) => (
               <li key={p}>
                 <span className="tick" aria-hidden="true">

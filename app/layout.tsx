@@ -5,11 +5,10 @@ import { enrolmentStatus, site, webinars } from "@/content/site";
 import { EnrolLink, EnrolProvider } from "@/components/Enroll";
 import { Header } from "@/components/Header";
 import { WebinarBar } from "@/components/Webinar";
-// Headings: Newsreader, an editorial serif, self-hosted from the package (no build-time fetch).
-import "@fontsource-variable/newsreader/opsz.css";
-import "@fontsource-variable/newsreader/opsz-italic.css";
-// Body: Instrument Sans, self-hosted the same way.
-import "@fontsource-variable/instrument-sans/wght.css";
+// Two fonts only, self-hosted from the packages (no build-time fetch).
+// Headings: Plus Jakarta Sans. Body: Inter.
+import "@fontsource-variable/plus-jakarta-sans/wght.css";
+import "@fontsource-variable/inter/wght.css";
 import "./globals.css";
 
 const title = "Regal Cyber Academy | Become Work-Ready in Governance, Risk and Compliance";
