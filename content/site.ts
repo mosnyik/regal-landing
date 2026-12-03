@@ -54,7 +54,7 @@ export const instructor = {
   credential: "CRISC",
   experience: "10 years in GRC",
   /** Path under /public, e.g. "/brand/debbie.jpg". Leave null to show the placeholder. */
-  photo: null as string | null,
+  photo: "/coach-debbie.jpg" as string | null,
 };
 
 /* ------------------------------------------------------------------ */
