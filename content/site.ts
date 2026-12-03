@@ -113,15 +113,24 @@ export const heroPoints = [
 
 /** "Who Is This For?" section. */
 export const audience = {
-  intro: "People come into GRC from many different backgrounds. Some of the most familiar include:",
-  backgrounds: [
-    "Project managers and business analysts",
-    "Legal and compliance officers",
-    "Banking and healthcare professionals",
-    "IT support and other IT professionals",
-    "Accountants and auditors",
+  groups: [
+    {
+      title: "Working Professionals",
+      body: "Across industries, ready to expand their skills and explore opportunities in GRC.",
+    },
+    {
+      title: "Aspiring GRC Professionals",
+      body: "Interested in starting their career in cybersecurity with a focus on the GRC space.",
+    },
+    {
+      title: "Emerging Professionals",
+      body: "Ready to build a foundation in Governance, Risk and Compliance.",
+    },
+    {
+      title: "Mid-Career Professionals",
+      body: "Looking to expand or reposition their career in cybersecurity GRC.",
+    },
   ],
-  closing: "And anyone with an interest in ensuring compliance and improving processes.",
 };
 
 /** "What You Will Learn" section. */
@@ -167,30 +176,30 @@ export type Faq = { q: string; a: string };
 export const faqs: Faq[] = [
   {
     q: "Do I need technical or GRC background?",
-    a: "No. You don’t need a technical or GRC background, and people move into GRC from many fields, including finance, healthcare, legal, and project management.",
+    a: "No. You don’t need technical or GRC background to enroll with us.",
   },
   {
     q: "I’m a recent graduate. Can I enroll?",
-    a: "Yes. Work experience is optional on the enrollment form.",
+    a: "Yes. Our program accommodates aspiring professionals looking to start their career in cybersecurity.",
   },
   {
-    q: "How long is the program?",
+    q: "What is the duration of the program?",
     a: "The program runs 12 weeks.",
   },
   {
     q: "How often do cohorts run?",
-    a: "Twice a year, with a Spring cohort and a Fall cohort.",
+    a: "Our program runs twice a year, with Spring and Fall cohorts.",
   },
   {
     q: "Are classes live or recorded?",
-    a: "Classes are live and taught by instructors. They are not recorded lessons.",
+    a: "All classes are taught live and designed to be engaging and interactive.",
   },
   {
     q: "What if enrollment is closed?",
     a: "Join the waitlist and we’ll email you when enrollment opens for the next cohort.",
   },
   {
-    q: "What is the capstone project?",
-    a: "It’s a practical project where you apply what you’ve learned throughout the program, and you finish with work you can show employers.",
+    q: "What does the capstone project look like?",
+    a: "Our capstone project is designed to reinforce your learning, demonstrate your practical skills, and help you build a portfolio that showcases your capabilities and readiness to prospective employers.",
   },
 ];

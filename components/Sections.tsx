@@ -44,7 +44,7 @@ const APPROACH = [
   },
 ];
 
-const AUDIENCE_ICONS = [Icons.briefcase, Icons.scale, Icons.governance, Icons.monitor, Icons.calculator];
+const AUDIENCE_ICONS = [Icons.briefcase, Icons.spark, Icons.governance, Icons.award];
 
 /** Title band at the top of the inner pages. */
 export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
@@ -127,21 +127,19 @@ export function WhoItsFor() {
       <div className="wrap who-grid">
         <div className="section-head who-head">
           <h2 id="who-title">Who Is This For?</h2>
-          <p className="sub">{audience.intro}</p>
         </div>
         <div className="who-list">
           <ul>
-            {audience.backgrounds.map((b, i) => (
-              <li key={b}>
+            {audience.groups.map((g, i) => (
+              <li key={g.title}>
                 <span className="icon-tile">{AUDIENCE_ICONS[i % AUDIENCE_ICONS.length]}</span>
-                {b}
+                <div>
+                  <h3>{g.title}</h3>
+                  <p>{g.body}</p>
+                </div>
               </li>
             ))}
           </ul>
-          <p className="who-closing">
-            <span className="icon-tile">{Icons.spark}</span>
-            {audience.closing}
-          </p>
         </div>
       </div>
     </section>
@@ -286,11 +284,7 @@ export function Faq({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
     <section className="section faq" id="faq" aria-labelledby="faq-title">
       <div className="wrap faq-grid">
         <div className="faq-intro">
-          <p className="eyebrow">FAQ</p>
-          <Heading id="faq-title">Questions before you enroll</Heading>
-          <p className="sub">
-            Can&apos;t find your answer? <Link href="/contact">Message us</Link> and we&apos;ll reply by email.
-          </p>
+          <Heading id="faq-title" className="faq-title">FAQ</Heading>
         </div>
         <div className="faq-list">
           {faqs.map((f, i) => (
