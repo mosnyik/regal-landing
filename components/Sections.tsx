@@ -104,10 +104,10 @@ export function Approach() {
     <section className="section approach" aria-labelledby="approach-title">
       <div className="wrap">
         <div className="section-head">
-          <p className="eyebrow approach-eyebrow">Our Program Approach</p>
-          <h2 id="approach-title">
-            Live classes taught in real-time, hands-on learning simulating a real-life environment
-          </h2>
+          <h2 id="approach-title">Our Program Approach</h2>
+          <p className="sub">
+            Live classes taught in real-time, hands-on learning simulating a real-life environment.
+          </p>
         </div>
         <ul className="grid-3">
           {APPROACH.map((c) => (
