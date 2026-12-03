@@ -24,8 +24,7 @@ export function ContactForm() {
   return (
     <form action={action} noValidate className="form">
       <div className="form-head">
-        <h3 className="form-title">Send us a message</h3>
-        <p className="sub">Leave us a message below and our team will get back to you by email.</p>
+        <p className="sub">Leave us a message and our team will get back to you via email.</p>
       </div>
       <FormMessage state={state} />
       <div className="field-row">

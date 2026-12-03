@@ -47,11 +47,11 @@ const APPROACH = [
 const AUDIENCE_ICONS = [Icons.briefcase, Icons.spark, Icons.governance, Icons.award];
 
 /** Title band at the top of the inner pages. */
-export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
+export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
   return (
     <header className="page-head">
       <div className="wrap">
-        <p className="eyebrow">{eyebrow}</p>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>
         {children && <p className="sub">{children}</p>}
       </div>
@@ -307,16 +307,7 @@ export function Faq({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
 export function Contact() {
   return (
     <section className="section contact" id="contact" aria-label="Contact us">
-      <div className="wrap contact-stack">
-        <div className="contact-info">
-          <a className="mail-card" href={`mailto:${site.contactEmail}`}>
-            <span className="icon-tile">{Icons.mail}</span>
-            <span>
-              <small>Email</small>
-              <strong>{site.contactEmail}</strong>
-            </span>
-          </a>
-        </div>
+      <div className="wrap">
         <div className="contact-form">
           <ContactForm />
         </div>
