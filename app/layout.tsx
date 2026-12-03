@@ -75,7 +75,7 @@ function Footer() {
           <ul>
             <li><Link href="/">Home</Link></li>
             <li><Link href="/programs#who">Who It&apos;s For</Link></li>
-            <li><Link href="/programs">Programs</Link></li>
+            <li><Link href="/programs">Focus</Link></li>
             {showWebinars && <li><Link href="/webinars">Events &amp; Webinars</Link></li>}
             <li><Link href="/faq">FAQ</Link></li>
             <li><Link href="/#enroll">Upcoming Cohorts</Link></li>

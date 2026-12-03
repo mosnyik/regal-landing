@@ -8,7 +8,7 @@ import { EnrolButton } from "./Enroll";
 
 const NAV = [
   { href: "/", label: "Home" },
-  { href: "/programs", label: "Programs" },
+  { href: "/programs", label: "Focus" },
   { href: "/webinars", label: "Events & Webinars", webinar: true },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact Us" },
