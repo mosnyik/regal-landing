@@ -111,8 +111,6 @@ export const heroPoints = [
   "Resume and interview preparation",
 ];
 
-export const roles = ["GRC Analyst", "Compliance Analyst", "Risk Analyst", "Security Analyst", "And other GRC related roles"];
-
 /** "Who Is This For?" section. */
 export const audience = {
   intro: "People come into GRC from many different backgrounds. Some of the most familiar include:",
@@ -165,7 +163,7 @@ export const curriculum = {
  */
 export const testimonial = {
   quote:
-    "[A specific result in the learner's words: e.g. what they could do, or the role they landed, after the programme.]",
+    "[A specific result in the learner's words: e.g. what they could do, or the role they landed, after the program.]",
   name: "[Learner name]",
   initials: "LN",
   detail: "[Now: job title, company] · [Cohort]",

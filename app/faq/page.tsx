@@ -3,7 +3,7 @@ import { Faq } from "@/components/Sections";
 
 export const metadata: Metadata = {
   title: "FAQ | Regal Cyber Academy",
-  description: "Answers to common questions about the Regal Cyber Academy GRC programme and enrollment.",
+  description: "Answers to common questions about the Regal Cyber Academy GRC program and enrollment.",
   alternates: { canonical: "/faq" },
 };
 

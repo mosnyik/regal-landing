@@ -14,7 +14,7 @@ import "./globals.css";
 
 const title = "Regal Cyber Academy | Become Work-Ready in Governance, Risk and Compliance";
 const description =
-  "A 12-week, live instructor-led GRC programme with hands-on labs, real-world examples and a capstone project you can show employers. No GRC background needed.";
+  "A 12-week, live instructor-led GRC program with hands-on labs, real-world examples and a capstone project you can show employers. No GRC background needed.";
 
 export const metadata: Metadata = {
   // Absolute base for share links and preview images. Set SITE_URL to the live domain.
@@ -74,8 +74,8 @@ function Footer() {
           <h2>Quick links</h2>
           <ul>
             <li><Link href="/">Home</Link></li>
-            <li><Link href="/programmes#who">Who It&apos;s For</Link></li>
-            <li><Link href="/programmes">Programmes</Link></li>
+            <li><Link href="/programs#who">Who It&apos;s For</Link></li>
+            <li><Link href="/programs">Programs</Link></li>
             {showWebinars && <li><Link href="/webinars">Events &amp; Webinars</Link></li>}
             <li><Link href="/faq">FAQ</Link></li>
             <li><Link href="/#enroll">Upcoming Cohorts</Link></li>

@@ -9,7 +9,6 @@ import {
   faqs,
   heroPoints,
   instructor,
-  roles,
   site,
   testimonial,
 } from "@/content/site";
@@ -18,7 +17,7 @@ import { EnrolButton } from "./Enroll";
 import { Icons } from "./Icons";
 
 /*
- * Every page section lives here so the pages (Home, Programmes, Events &
+ * Every page section lives here so the pages (Home, Programs, Events &
  * Webinars, FAQ, Contact) can be assembled from the same building blocks.
  */
 
@@ -32,17 +31,14 @@ const starts = fmt(cohort.trainingStarts);
 
 const APPROACH = [
   {
-    icon: Icons.video,
     title: "Live Instructor-Led Sessions",
     body: "Learn in real time with an instructor who explains, discusses and answers your questions. No pre-recorded video library.",
   },
   {
-    icon: Icons.terminal,
     title: "Hands-On Practical Labs",
     body: "Apply each concept in guided exercises, so you practise the work instead of only reading about it.",
   },
   {
-    icon: Icons.award,
     title: "Capstone Project",
     body: "Bring it all together in a practical project you can present to employers as proof of skill.",
   },
@@ -81,7 +77,7 @@ export function Hero() {
             moving into cybersecurity.
           </p>
           <div className="hero-actions rise" style={{ ["--d" as string]: 4 }}>
-            <Link className="btn btn-lg btn-outline" href="/programmes">
+            <Link className="btn btn-lg btn-outline" href="/programs">
               See the curriculum {Icons.arrowRight}
             </Link>
             <EnrolButton className="btn btn-lg" icon={Icons.arrowRight} />
@@ -103,39 +99,19 @@ export function Hero() {
   );
 }
 
-export function Roles() {
-  return (
-    <section className="roles" aria-labelledby="roles-title">
-      <div className="wrap roles-inner">
-        <h2 id="roles-title" className="eyebrow">
-          Roles this prepares you for
-        </h2>
-        <ul className="pills">
-          {roles.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
 export function Approach() {
   return (
     <section className="section approach" aria-labelledby="approach-title">
       <div className="wrap">
         <div className="section-head">
-          <p className="eyebrow">Our Programme Approach</p>
+          <p className="eyebrow approach-eyebrow">Our Program Approach</p>
           <h2 id="approach-title">
-            Taught live. Practised hands-on.
-            <br />
-            Proven with real work.
+            Live classes taught in real-time, hands-on learning simulating a real-life environment
           </h2>
         </div>
         <ul className="grid-3">
           {APPROACH.map((c) => (
             <li key={c.title} className="card card-soft">
-              <span className="icon-tile">{c.icon}</span>
               <h3>{c.title}</h3>
               <p>{c.body}</p>
             </li>
@@ -179,7 +155,7 @@ export function Curriculum({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
     <section className="section learn" id="curriculum" aria-labelledby="learn-title">
       <div className="wrap">
         <div className="section-head">
-          <p className="eyebrow">The programme</p>
+          <p className="eyebrow">The program</p>
           <Heading id="learn-title">What You Will Learn</Heading>
           <p className="sub">{curriculum.intro}</p>
         </div>
