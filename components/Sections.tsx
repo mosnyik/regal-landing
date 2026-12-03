@@ -62,6 +62,8 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
+      {/* Photo: Taylor Vick on Unsplash (Unsplash License). */}
+      <Image className="hero-bg" src="/hero-datacenter.jpg" alt="" fill priority sizes="100vw" />
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <h1 id="hero-title" className="rise">
@@ -88,7 +90,6 @@ export function Hero() {
             ))}
           </ul>
         </div>
-        <div className="hero-aside" aria-hidden="true" />
       </div>
     </section>
   );
