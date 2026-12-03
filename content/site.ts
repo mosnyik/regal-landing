@@ -130,28 +130,20 @@ export const curriculum = {
     "Our curriculum gives you a clear, practical grounding in the core areas employers expect of a GRC professional.",
   areas: [
     {
-      title: "Cyber/IT Governance, Risk, and Compliance",
-      body: "Understand how organizations direct and oversee their IT and cybersecurity, manage technology-related risks, and meet legal, regulatory, and internal requirements.",
+      title: "Enterprise Risk Management",
+      body: "Learn how organisations identify, assess and manage risks across business operations to protect objectives and support informed decision-making.",
     },
     {
-      title: "Regulations and Frameworks",
-      body: "Explore the laws and regulations organizations must follow, and the standards and frameworks, including NIST and ISO 27001, they use to guide security and compliance.",
+      title: "Third-Party Risk Management",
+      body: "Understand how to assess and monitor risks associated with vendors, suppliers and service providers, from initial due diligence to ongoing oversight.",
     },
     {
-      title: "Third-Party Risk",
-      body: "Learn how organizations identify, assess, monitor, and manage the risks that come from vendors, suppliers, and other external partners who access their systems, data, or services.",
+      title: "Policy Management and Compliance",
+      body: "Learn how organisations develop, implement and review policies while meeting regulatory obligations and maintaining internal compliance standards.",
     },
     {
-      title: "AI Risk Management",
-      body: "Understand how the risks of using artificial intelligence, including bias, security, privacy, and accountability concerns, are identified, assessed, and managed.",
-    },
-    {
-      title: "Internal Risk Assessment and Risk Treatment",
-      body: "Learn how to identify, analyze, and evaluate risks within an organization, then choose and apply a response: reduce, transfer, avoid, or accept the risk.",
-    },
-    {
-      title: "Policy and Controls",
-      body: "Understand how organizations develop policies and procedures, and how they implement, test, and monitor controls to reduce risk and meet compliance requirements.",
+      title: "AI Governance, Regulations and Frameworks",
+      body: "Explore responsible AI oversight, key regulatory requirements and recognised frameworks for managing risks associated with the use of artificial intelligence.",
     },
   ],
 };

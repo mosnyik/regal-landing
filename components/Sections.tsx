@@ -45,7 +45,6 @@ const APPROACH = [
 ];
 
 const AUDIENCE_ICONS = [Icons.briefcase, Icons.scale, Icons.governance, Icons.monitor, Icons.calculator];
-const CURRICULUM_ICONS = [Icons.cyber, Icons.compliance, Icons.thirdParty, Icons.ai, Icons.risk, Icons.policy];
 
 /** Title band at the top of the inner pages. */
 export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
@@ -155,22 +154,18 @@ export function Curriculum({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
     <section className="section learn" id="curriculum" aria-labelledby="learn-title">
       <div className="wrap">
         <div className="section-head">
-          <p className="eyebrow">The program</p>
-          <Heading id="learn-title">What You Will Learn</Heading>
+          <Heading id="learn-title" className="learn-title">Focus</Heading>
+          <p className="learn-sub">What You Will Learn</p>
           <p className="sub">{curriculum.intro}</p>
         </div>
-        <ol className="grid-3">
-          {curriculum.areas.map((a, i) => (
+        <ul className="grid-2 learn-grid">
+          {curriculum.areas.map((a) => (
             <li key={a.title} className="card card-line area">
-              <div className="area-top">
-                <span className="icon-tile">{CURRICULUM_ICONS[i % CURRICULUM_ICONS.length]}</span>
-                <span className="area-num">{String(i + 1).padStart(2, "0")}</span>
-              </div>
               <h3>{a.title}</h3>
               <p>{a.body}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );
