@@ -478,16 +478,27 @@ function Tuition() {
   );
 }
 
-/** Pass `as="h1"` when this is the main section of the page. */
-export function Faq({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
+/**
+ * Pass `as="h1"` when this is the main section of the page.
+ * `short` shows only the home-page questions, with a link to the full FAQ.
+ */
+export function Faq({ as: Heading = "h2", short = false }: { as?: "h1" | "h2"; short?: boolean }) {
+  const list = short ? faqs.filter((f) => f.home) : faqs;
   return (
     <section className="section faq" id="faq" aria-labelledby="faq-title">
       <div className="wrap faq-grid">
         <div className="faq-intro">
-          <Heading id="faq-title" className="faq-title">FAQ</Heading>
+          <Heading id="faq-title" className="faq-title">
+            {short ? "Questions? We've got answers." : "FAQ"}
+          </Heading>
+          {short && (
+            <Link className="btn btn-outline" href="/faq">
+              See all FAQs {Icons.arrowRight}
+            </Link>
+          )}
         </div>
         <div className="faq-list">
-          {faqs.map((f, i) => (
+          {list.map((f, i) => (
             <details key={f.q} name="faq" open={i === 0}>
               <summary>
                 {f.q}
@@ -511,6 +522,44 @@ export function Contact() {
         <div className="contact-form">
           <ContactForm />
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** Section 9: final call to action, with one learner's advice when there is a real story. */
+export function FinalCta() {
+  const story = testimonials.find((t) => !t.name.trim().startsWith("["));
+  return (
+    <section className="section final-cta dark" aria-labelledby="final-title">
+      <div className="wrap final-grid">
+        <div className="final-copy">
+          <h2 id="final-title">
+            {isOpen
+              ? `The ${cohort.name} starts ${starts}. Seats are limited.`
+              : `Enrollment for the ${cohort.name} is closed.`}
+          </h2>
+          <p className="sub">
+            {isOpen
+              ? `Enroll now, or talk to us first. Late enrollment closes ${fmt(cohort.lateEnrolmentCloses)}.`
+              : "Join the waitlist and we'll email you when enrollment opens for the next cohort."}
+          </p>
+          <div className="cohort-actions final-actions">
+            <EnrolButton className="btn btn-lg btn-white" icon={Icons.arrowRight} />
+            <Link className="btn btn-lg btn-outline" href="/contact">
+              Talk to us first
+            </Link>
+          </div>
+        </div>
+        {story && (
+          <figure className="final-quote">
+            <blockquote>&ldquo;{story.advice}&rdquo;</blockquote>
+            <figcaption>
+              <strong>{story.name}</strong>
+              <small>{story.detail}</small>
+            </figcaption>
+          </figure>
+        )}
       </div>
     </section>
   );

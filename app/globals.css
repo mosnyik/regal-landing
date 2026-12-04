@@ -489,5 +489,19 @@ svg { flex: none; }
   html { scroll-behavior: auto; }
 }
 
+/* Final call to action: teal band so it stands apart from the dark footer. */
+.section.final-cta { background: var(--teal-deep); }
+.final-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+.final-copy { display: grid; gap: 1.25rem; justify-items: start; }
+.final-copy h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }
+.final-copy .sub { color: var(--on-dark); }
+.final-actions { justify-content: flex-start; margin-top: 0.5rem; }
+.final-quote { display: grid; gap: 1rem; padding-left: 1.5rem; border-left: 2px solid var(--mint); }
+.final-quote blockquote { margin: 0; font: 500 clamp(1.15rem, 2vw, 1.4rem)/1.5 var(--display); color: var(--ivory); }
+.final-quote figcaption { display: grid; line-height: 1.4; }
+.final-quote strong { font-size: 0.9rem; font-weight: 500; color: var(--ivory); }
+.final-quote small { font-size: 0.8rem; color: var(--on-dark); }
+@media (max-width: 900px) { .final-grid { grid-template-columns: 1fr; } }
+
 /* Chosen tuition option inside the enroll dialog. */
 .form-plan { margin-top: 0.75rem; padding: 0.75rem 1rem; border-radius: var(--radius-sm); background: var(--mint-soft); color: var(--ink); font-size: 0.9rem; line-height: 1.5; }

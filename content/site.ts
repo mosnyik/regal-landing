@@ -307,13 +307,55 @@ export const tuition = {
 
 export type PaymentOption = "full" | "plan";
 
-export type Faq = { q: string; a: string };
+/** `home: true` = also shown in the short FAQ on the home page (keep it to 4–5). */
+export type Faq = { q: string; a: string; home?: boolean };
 
-/** FAQ — wording from the website blueprint. */
+/** FAQ. The full list is on /faq; the `home` ones also appear on the home page, in this order. */
 export const faqs: Faq[] = [
   {
-    q: "Do I need technical or GRC background?",
-    a: "No. You don’t need technical or GRC background to enroll with us.",
+    home: true,
+    q: "Do I need a tech background to join?",
+    a: "No. GRC is the side of cybersecurity built around policies, risk and compliance rather than coding or hacking. Many of our students come from fields like administration, healthcare, finance, education and HR, and those backgrounds give them a head start in understanding how organizations work.",
+  },
+  {
+    home: true,
+    q: "Can I do this while working full time?",
+    a: "Yes, the program is built for working adults. Classes run live online once a week, for 3 hours, in the Eastern time zone, and most students spend about 5–6 hours a week, including class and lab work.",
+  },
+  {
+    home: true,
+    q: "What if I miss a class?",
+    a: "Every session is recorded, so you can catch up before the next class and bring your questions to your instructor.",
+  },
+  {
+    home: true,
+    q: "Will this get me a job?",
+    a: "We don't guarantee jobs, and you should be cautious of any program that does. What we do is make you job-ready. You leave with practical GRC skills, a capstone project to show employers, a reviewed resume, a mock interview, and the ability to tell which roles fit you when you read a job description.",
+  },
+  {
+    home: true,
+    q: "How is this different from learning on YouTube or with a recorded course?",
+    a: "Free and recorded content can teach you what GRC is. Regal Cyber Academy teaches you how to do the work. You learn live with an instructor who answers your questions as they come up, you practice in realistic labs, and you finish with a capstone project you can talk through in an interview.",
+  },
+  {
+    q: "What roles does the program prepare me for?",
+    a: "The program prepares you for entry-level GRC roles such as GRC analyst, compliance analyst, IT risk analyst, third-party (vendor) risk analyst, and security compliance analyst. In week 12, you also learn to tell whether a job leans toward risk or compliance, whatever its title says.",
+  },
+  {
+    q: "Do I need certifications? Does the program prepare me for any?",
+    a: "We don't teach to a certification exam. We teach the hands-on GRC skills employers look for, and you finish with the practical skills you need to get started in a live environment. If you decide to pursue a certification later, you'll start with a solid foundation.",
+  },
+  {
+    q: "Is 12 weeks really enough?",
+    a: "Twelve weeks is enough to build a strong foundation and practical, job-ready skills. You'll practice the core work of enterprise risk management, including risk assessments, audits, policy writing and vendor risk, through hands-on labs and a capstone project. Like any career change, it takes continued effort after the program, but you won't be starting from zero.",
+  },
+  {
+    q: "What is your refund policy?",
+    a: "If the program isn't right for you, you can request a full refund within the first 7 days after your cohort starts. After that, tuition is non-refundable. We understand that life happens. If a health challenge, bereavement or another unforeseen circumstance prevents you from continuing after the first 7 days, you can transfer once to a cohort starting within the next 12 months, at no extra cost, subject to approval. To request a refund or a transfer, email admin@regalcyberacademy.com.",
+  },
+  {
+    q: "Can I talk to someone before enrolling?",
+    a: "Yes. Send an email to admin@regalcyberacademy.com. We'd rather you join knowing it's the right fit.",
   },
   {
     q: "I’m a recent graduate. Can I enroll?",
@@ -326,10 +368,6 @@ export const faqs: Faq[] = [
   {
     q: "How often do cohorts run?",
     a: "Our program runs twice a year, with Spring and Fall cohorts.",
-  },
-  {
-    q: "Are classes live or recorded?",
-    a: "All classes are taught live and designed to be engaging and interactive.",
   },
   {
     q: "What if enrollment is closed?",

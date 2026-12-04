@@ -4,6 +4,8 @@ import {
   Cohort,
   CostOfWaiting,
   Different,
+  Faq,
+  FinalCta,
   Hero,
   Problem,
   Testimonials,
@@ -19,6 +21,8 @@ export default function Home() {
       <Different />
       <Testimonials />
       <Cohort />
+      <Faq short />
+      <FinalCta />
       <ActionBar />
     </main>
   );
