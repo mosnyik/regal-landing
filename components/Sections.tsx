@@ -4,12 +4,14 @@ import type { ReactNode } from "react";
 import {
   audience,
   cohort,
+  costOfWaiting,
   curriculum,
   enrolmentStatus,
   faqs,
   heroPoints,
+  heroQuote,
   instructor,
-  site,
+  problem,
   testimonial,
 } from "@/content/site";
 import { ContactForm } from "./ContactForm";
@@ -89,7 +91,46 @@ export function Hero() {
               </li>
             ))}
           </ul>
+          {!heroQuote.quote.trim().startsWith("[") && (
+            <figure className="hero-quote rise" style={{ ["--d" as string]: 4 }}>
+              <blockquote>&ldquo;{heroQuote.quote}&rdquo;</blockquote>
+              <figcaption>{heroQuote.name}</figcaption>
+            </figure>
+          )}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** Section 2: the problem the reader is stuck on. */
+export function Problem() {
+  return (
+    <section className="section problem" aria-labelledby="problem-title">
+      <div className="wrap problem-grid">
+        <h2 id="problem-title">{problem.title}</h2>
+        <p className="problem-body">{problem.body}</p>
+      </div>
+    </section>
+  );
+}
+
+/** Section 3: what waiting costs. */
+export function CostOfWaiting() {
+  return (
+    <section className="section cost" aria-labelledby="cost-title">
+      <div className="wrap">
+        <div className="section-head">
+          <h2 id="cost-title">{costOfWaiting.title}</h2>
+        </div>
+        <ul className="grid-3">
+          {costOfWaiting.items.map((c) => (
+            <li key={c.title} className="card">
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -100,9 +141,9 @@ export function Approach() {
     <section className="section approach" aria-labelledby="approach-title">
       <div className="wrap">
         <div className="section-head">
-          <h2 id="approach-title">Our Program Approach</h2>
+          <h2 id="approach-title">A Clear Path from Learning GRC to Job-Ready</h2>
           <p className="sub">
-            Live classes taught in real-time, hands-on learning simulating a real-life environment.
+            Our program is built for exactly this gap: getting you work-ready, not just certified.
           </p>
         </div>
         <ul className="grid-3">
@@ -149,7 +190,7 @@ export function Curriculum({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
     <section className="section learn" id="curriculum" aria-labelledby="learn-title">
       <div className="wrap">
         <div className="section-head">
-          <Heading id="learn-title" className="learn-title">Focus</Heading>
+          <Heading id="learn-title" className="learn-title">Program</Heading>
           <p className="learn-sub">What You Will Learn</p>
           <p className="sub">{curriculum.intro}</p>
         </div>

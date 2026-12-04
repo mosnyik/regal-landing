@@ -13,11 +13,22 @@ import "./globals.css";
 
 const title = "Regal Cyber Academy | Become Work-Ready in Governance, Risk and Compliance";
 const description =
-  "A 12-week, live instructor-led GRC program with hands-on labs, real-world examples and a capstone project you can show employers. No GRC background needed.";
+  "Go from career changer to job-ready GRC professional in 12 weeks. Live, instructor-led training with hands-on labs, a portfolio project and resume and interview prep. No tech background required.";
+
+/**
+ * Absolute base for share links and preview images. Social sites need a full
+ * public URL for the image, so a localhost base means no preview at all.
+ * Prefer SITE_URL (the live domain); on Vercel fall back to its production domain.
+ */
+function siteUrl() {
+  if (process.env.SITE_URL) return process.env.SITE_URL;
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+  if (vercel) return `https://${vercel}`;
+  return "http://localhost:3000";
+}
 
 export const metadata: Metadata = {
-  // Absolute base for share links and preview images. Set SITE_URL to the live domain.
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title,
   description,
   alternates: { canonical: "/" },
@@ -74,7 +85,7 @@ function Footer() {
           <ul>
             <li><Link href="/">Home</Link></li>
             <li><Link href="/programs#who">Who It&apos;s For</Link></li>
-            <li><Link href="/programs">Focus</Link></li>
+            <li><Link href="/programs">Program</Link></li>
             {showWebinars && <li><Link href="/webinars">Events &amp; Webinars</Link></li>}
             <li><Link href="/faq">FAQ</Link></li>
             <li><Link href="/#enroll">Upcoming Cohorts</Link></li>

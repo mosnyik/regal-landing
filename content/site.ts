@@ -111,6 +111,41 @@ export const heroPoints = [
   "Resume and interview preparation",
 ];
 
+/**
+ * One-line learner quote under the hero points. Hidden while the quote is a
+ * "[placeholder]" (starts with "["); appears once a real quote is in.
+ */
+export const heroQuote = {
+  // TODO: replace with a real one-line learner quote and name.
+  quote: "[One short sentence from a learner, e.g. the result they got from the program.]",
+  name: "[Learner name, role]",
+};
+
+/** "The problem" section, right under the hero. */
+export const problem = {
+  title: "Ready for cybersecurity, but not sure how to get in?",
+  body: "You know cybersecurity is where the opportunity is. But every job posting asks for experience you don't have, the certification path is confusing, and you've spent months on YouTube and online courses without feeling any closer to being hired.",
+};
+
+/** "Cost of waiting" section. */
+export const costOfWaiting = {
+  title: "Every month you wait costs you",
+  items: [
+    {
+      title: "Financial",
+      body: "Another month on your current salary instead of building toward a career in cybersecurity, one of the fastest-growing fields in the U.S.",
+    },
+    {
+      title: "Professional",
+      body: "Another month added to the time it takes to reach the career level you want in the cybersecurity industry.",
+    },
+    {
+      title: "Personal",
+      body: "Another month in a job that doesn't fulfill you, or that you have outgrown, still wondering “what if?”",
+    },
+  ],
+};
+
 /** "Who Is This For?" section. */
 export const audience = {
   groups: [
