@@ -9,8 +9,8 @@
   --white: #fffdf9;
   --ink: #0b2e33;
   --ink-2: #123b40;
-  --text: #0b2e33;
-  --muted: #5f6b6a;
+  --text: #000;
+  --muted: #000; /* body text is black */
   --muted-2: #8a918d;
   /* Brand accents — used sparingly */
   --teal: #028090;
@@ -202,7 +202,7 @@ svg { flex: none; }
 .cost { padding-top: clamp(2.5rem, 5vw, 4rem); }
 .problem-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
 .problem h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }
-.problem-body { font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.75; color: var(--ink-2); }
+.problem-body { font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.75; color: var(--text); }
 .cost .card { border-top-color: var(--teal); }
 .cost .card h3 { color: var(--teal-deep); }
 
@@ -222,7 +222,7 @@ svg { flex: none; }
 .cmp-yes { display: inline-grid; place-items: center; color: var(--mint); vertical-align: middle; }
 .cmp-yes svg { width: 18px; height: 18px; }
 .cmp-note { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: var(--on-dark); }
-.cmp-closing { max-width: 64ch; margin-top: 2.5rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.7; color: var(--ink-2); }
+.cmp-closing { max-width: 64ch; margin-top: 2.5rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.7; color: var(--text); }
 
 /* -------------------------------------------------------- Learner stories */
 .stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
