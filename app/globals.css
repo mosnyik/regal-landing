@@ -209,6 +209,36 @@ svg { flex: none; }
 .cost .card { border-top-color: var(--teal); }
 .cost .card h3 { color: var(--teal-deep); }
 
+/* --------------------------------------------- What makes us different */
+.different { background: var(--mint-soft); }
+.cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cmp { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.95rem; }
+.cmp th, .cmp td { padding: 1.1rem 1rem; text-align: center; border-bottom: 1px solid var(--line-strong); vertical-align: middle; }
+.cmp thead th { font: 600 0.82rem/1.35 var(--display); color: var(--muted); }
+.cmp tbody th { text-align: left; font: 600 1rem/1.35 var(--display); color: var(--ink); }
+.cmp .cmp-regal { background: var(--ink); color: var(--ivory); }
+.cmp thead .cmp-regal { color: var(--mint); font-size: 1rem; border-radius: var(--radius) var(--radius) 0 0; }
+.cmp tbody tr:last-child .cmp-regal { border-radius: 0 0 var(--radius) var(--radius); }
+.cmp td.cmp-regal { border-bottom-color: var(--line-dark); }
+.cmp-no { color: var(--muted-2); font-size: 1.05rem; }
+.cmp-text { color: var(--muted); }
+.cmp-yes { display: inline-grid; place-items: center; color: var(--mint); vertical-align: middle; }
+.cmp-yes svg { width: 18px; height: 18px; }
+.cmp-note { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: var(--on-dark); }
+.cmp-closing { max-width: 64ch; margin-top: 2.5rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.7; color: var(--ink-2); }
+
+/* -------------------------------------------------------- Learner stories */
+.stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+.story { display: grid; gap: 1.5rem; align-content: space-between; padding: 2rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+.story dl { display: grid; gap: 1.1rem; margin: 0; }
+.story dt { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--teal-deep); }
+.story dd { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.98rem; line-height: 1.6; }
+.story-advice dd { font: 500 1.1rem/1.5 var(--display); color: var(--ink); }
+.story-who { display: flex; align-items: center; gap: 0.9rem; }
+.story-who > span:last-child { display: grid; line-height: 1.4; }
+.story-who strong { font-size: 0.9rem; font-weight: 500; }
+.story-who small { font-size: 0.8rem; color: var(--muted); }
+
 /* ---------------------------------------------------- Who is this for */
 .who-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(3rem, 7vw, 7rem); align-items: start; }
 .who-head { margin: 0; position: sticky; top: calc(var(--header-h) + 2rem); }
@@ -267,6 +297,40 @@ svg { flex: none; }
 .dark .cohort-card .btn-outline { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .dark .cohort-card .btn-outline:hover { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
 .cohort-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; }
+
+/* What you walk away with + tuition, inside the dark cohort section. */
+.walkaway, .tuition { max-width: 980px; margin: clamp(4rem, 8vw, 6rem) auto 0; }
+.cohort-subhead { margin-bottom: 2rem; font-size: clamp(1.6rem, 3vw, 2.2rem); text-align: center; }
+.walkaway ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2.5rem; }
+.walkaway li { display: flex; align-items: flex-start; gap: 0.8rem; padding-top: 1.4rem; border-top: 1px solid var(--line-dark); }
+.walkaway .tick { margin-top: 0.3rem; color: var(--mint); }
+.walkaway p { color: var(--on-dark); font-size: 0.98rem; line-height: 1.65; }
+.walkaway strong { color: var(--ivory); font-weight: 600; }
+
+.price-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.price-grid.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.price-card { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem 1.75rem; background: #fff; color: var(--ink); border-radius: var(--radius); border: 2px solid transparent; }
+.price-card.is-featured { border-color: var(--mint); }
+.price-kicker { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--teal-deep); }
+.price { font: 700 clamp(2rem, 3.5vw, 2.6rem)/1.1 var(--display); letter-spacing: -0.02em; }
+.price span { font: 500 0.9rem/1 var(--body); letter-spacing: 0; color: var(--muted); }
+.price-save { align-self: flex-start; padding: 0.3rem 0.75rem; border-radius: 999px; background: #e8f6f1; color: #04745c; font-size: 0.78rem; font-weight: 500; }
+.price-body { flex: 1; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+.price-card .btn { margin-top: 0.75rem; width: 100%; padding-inline: 1rem; letter-spacing: 0.1em; white-space: normal; line-height: 1.3; }
+.walkaway .tick svg { width: 14px; height: 14px; }
+.dark .price-card .btn:not(.btn-outline) { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+.dark .price-card .btn:not(.btn-outline):hover { background: var(--teal-deep); border-color: var(--teal-deep); color: var(--ivory); }
+.dark .price-card .btn-outline { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.dark .price-card .btn-outline:hover { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+
+.payoff { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(2rem, 5vw, 4rem); margin-top: 2.5rem; padding: 2rem clamp(1.4rem, 3vw, 2.25rem); border: 1px solid var(--line-dark); border-radius: var(--radius); }
+.payoff h4 { margin-bottom: 1rem; font: 600 1.2rem/1.35 var(--display); color: var(--ivory); }
+.payoff table { width: 100%; border-collapse: collapse; }
+.payoff th, .payoff td { padding: 0.7rem 0; border-bottom: 1px solid var(--line-dark); font-size: 0.95rem; }
+.payoff th { text-align: left; font-weight: 400; color: var(--on-dark); }
+.payoff td { text-align: right; font: 600 1rem/1 var(--display); color: var(--mint); white-space: nowrap; }
+.payoff-note { display: grid; gap: 1.25rem; align-content: center; justify-items: start; }
+.payoff-note p { color: var(--on-dark); line-height: 1.7; }
 
 /* ---------------------------------------------------------------- FAQ */
 .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(3rem, 6vw, 6rem); align-items: start; }
@@ -379,7 +443,8 @@ svg { flex: none; }
   .cohort-card dl div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
 }
 @media (max-width: 900px) {
-  .who-grid, .faq-grid, .instructor-card, .problem-grid { grid-template-columns: 1fr; }
+  .who-grid, .faq-grid, .instructor-card, .problem-grid, .payoff { grid-template-columns: 1fr; }
+  .price-grid, .price-grid.is-two { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
   .hero::before { background: linear-gradient(180deg, rgba(255, 253, 249, 0.8) 0%, rgba(255, 253, 249, 0.88) 55%, rgba(255, 253, 249, 0.97) 100%); }
   .instructor-photo { max-width: 380px; }
   .faq-intro, .who-head { position: static; }
@@ -403,7 +468,7 @@ svg { flex: none; }
 }
 @media (max-width: 640px) {
   body { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); }
-  .grid-3, .grid-2, .field-row { grid-template-columns: 1fr; }
+  .grid-3, .grid-2, .field-row, .walkaway ul { grid-template-columns: 1fr; }
   .hero-points { flex-direction: column; align-items: flex-start; }
   .hero-actions { width: 100%; }
   .hero-actions .btn { flex: 1 1 100%; }
@@ -423,3 +488,6 @@ svg { flex: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Chosen tuition option inside the enroll dialog. */
+.form-plan { margin-top: 0.75rem; padding: 0.75rem 1rem; border-radius: var(--radius-sm); background: var(--mint-soft); color: var(--ink); font-size: 0.9rem; line-height: 1.5; }

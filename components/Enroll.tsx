@@ -12,11 +12,11 @@ import {
   type ReactNode,
 } from "react";
 import { joinWaitlist, submitEnrolment } from "@/app/actions";
-import { cohort, type EnrolmentStatus } from "@/content/site";
+import { cohort, tuition, type EnrolmentStatus, type PaymentOption } from "@/content/site";
 import { initialFormState } from "@/lib/validation";
 import { Consent, Field, FormMessage, SpamGuard, SubmitButton } from "./FormBits";
 
-type Ctx = { status: EnrolmentStatus; open: () => void };
+type Ctx = { status: EnrolmentStatus; open: (plan?: PaymentOption) => void };
 const EnrolCtx = createContext<Ctx | null>(null);
 
 export function useEnrol() {
@@ -38,8 +38,10 @@ export function EnrolProvider({ status, children }: { status: EnrolmentStatus; c
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Remount the form each time the dialog opens so state resets.
   const [session, setSession] = useState(0);
+  const [plan, setPlan] = useState<PaymentOption>("full");
 
-  const open = useCallback(() => {
+  const open = useCallback((choice: PaymentOption = "full") => {
+    setPlan(choice);
     setSession((s) => s + 1);
     dialogRef.current?.showModal();
   }, []);
@@ -63,7 +65,7 @@ export function EnrolProvider({ status, children }: { status: EnrolmentStatus; c
             ×
           </button>
           {session > 0 &&
-            (status === "open" ? <EnrolForm key={session} /> : <WaitlistForm key={session} />)}
+            (status === "open" ? <EnrolForm key={session} plan={plan} /> : <WaitlistForm key={session} />)}
         </div>
       </dialog>
     </EnrolCtx.Provider>
@@ -74,15 +76,18 @@ export function EnrolButton({
   className = "btn",
   label,
   icon,
+  plan = "full",
 }: {
   className?: string;
   /** Override only the open-state text; closed always reads "Join the Waitlist". */
   label?: string;
   icon?: ReactNode;
+  /** Which tuition option checkout charges. */
+  plan?: PaymentOption;
 }) {
   const { status, open } = useEnrol();
   return (
-    <button type="button" className={className} onClick={open} aria-haspopup="dialog">
+    <button type="button" className={className} onClick={() => open(plan)} aria-haspopup="dialog">
       {status === "open" ? (label ?? "Enroll Now") : "Join the Waitlist"}
       {icon}
     </button>
@@ -93,7 +98,7 @@ export function EnrolButton({
 export function EnrolLink({ className = "linklike" }: { className?: string }) {
   const { status, open } = useEnrol();
   return (
-    <button type="button" className={className} onClick={open} aria-haspopup="dialog">
+    <button type="button" className={className} onClick={() => open()} aria-haspopup="dialog">
       {enrolLabel(status)} &rarr;
     </button>
   );
@@ -101,7 +106,9 @@ export function EnrolLink({ className = "linklike" }: { className?: string }) {
 
 /* ------------------------------------------------------------------ */
 
-function EnrolForm() {
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+function EnrolForm({ plan }: { plan: PaymentOption }) {
   const [state, action] = useActionState(submitEnrolment, initialFormState);
 
   useEffect(() => {
@@ -138,8 +145,14 @@ function EnrolForm() {
           Complete the form below to enroll in the upcoming Regal Cyber Academy GRC cohort. After you submit
           your details, you will be taken to Stripe to pay securely and complete your enrollment.
         </p>
+        <p className="form-plan">
+          {plan === "plan"
+            ? `Payment plan: ${tuition.planPayments} × ${usd(tuition.planInstallment)}. You pay ${usd(tuition.planInstallment)} today and the second payment at week 6.`
+            : `Pay in full: ${usd(tuition.full)}, one payment. Attended our webinar? Enter your webinar code at checkout.`}
+        </p>
       </div>
       <FormMessage state={state} />
+      <input type="hidden" name="plan" value={plan} />
       <Field id="en-name" name="fullName" label="Full Name" state={state} required autoComplete="name" />
       <div className="field-row">
         <Field

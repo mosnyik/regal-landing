@@ -192,18 +192,120 @@ export const curriculum = {
   ],
 };
 
-/** TODO: replace with a real learner result. Only use a photo/name with permission. */
 /**
- * Learner testimonial. The Testimonials section stays hidden while the quote
- * is a "[placeholder]" (starts with "[") and appears once a real quote is in.
+ * Section 5: "What makes us different" comparison table.
+ * In the three comparison columns: false = ✗, true = ✓, text = shown as is.
+ * The Regal column is always ✓, with an optional short note.
  */
-export const testimonial = {
-  quote:
-    "[A specific result in the learner's words: e.g. what they could do, or the role they landed, after the program.]",
-  name: "[Learner name]",
-  initials: "LN",
-  detail: "[Now: job title, company] · [Cohort]",
+export const comparison = {
+  title: "What makes us different",
+  columns: ["Self-study and YouTube", "Pre-recorded courses", "Cert-only path"],
+  rows: [
+    { label: "Live instructor", others: [false, false, false], regal: "" },
+    { label: "Hands-on practice", others: ["Rare", "Some", false], regal: "" },
+    { label: "Portfolio proof", others: [false, false, false], regal: "Capstone" },
+    { label: "Job prep", others: [false, false, false], regal: "Resume + interview" },
+    { label: "Accountability", others: [false, false, false], regal: "Cohort" },
+  ] as { label: string; others: (boolean | string)[]; regal: string }[],
+  closing:
+    "No pre-recorded video library. Regal Cyber Academy is for people who want to stop collecting information and start doing the work, with an expert guiding them, a cohort keeping them going, and a clear path to being job-ready.",
 };
+
+/**
+ * Section 6: learner stories, told as starting point → what they built → advice.
+ * The Testimonials section stays hidden until at least one entry is real (an
+ * entry whose name starts with "[" is a placeholder and is never shown).
+ * Only use a name/photo with the learner's permission.
+ */
+export type Testimonial = {
+  name: string;
+  initials: string;
+  /** e.g. "Now: GRC Analyst, Acme · Spring 2026 cohort" */
+  detail: string;
+  startingPoint: string;
+  built: string;
+  advice: string;
+};
+
+// TODO: replace with real learner stories.
+export const testimonials: Testimonial[] = [
+  {
+    name: "[Learner name]",
+    initials: "LN",
+    detail: "[Now: job title, company] · [Cohort]",
+    startingPoint: "[Where they were before the program, e.g. 6 years in customer service, no tech background.]",
+    built: "[What they built or achieved, e.g. a vendor risk assessment for their capstone that they walked through in interviews.]",
+    advice: "[Their advice to someone considering the program.]",
+  },
+];
+
+/** Section 7, part 1: what's included. */
+export const walkAway = {
+  title: "What you walk away with",
+  items: [
+    {
+      title: "A practitioner in your corner.",
+      body: "Learn from industry professionals. You get the real-world shortcuts and mistakes to avoid that you won't find in a video or a textbook.",
+    },
+    {
+      title: "Your work is reviewed, not just submitted.",
+      body: "Your instructor reviews your risk ratings, audit evidence and policies, and tells you what a hiring manager would question, before a hiring manager sees it.",
+    },
+    {
+      title: "A portfolio you can defend.",
+      body: "Present your capstone live and answer challenging questions about your decisions. You leave able to explain the why behind your work, which is what interviews test.",
+    },
+    {
+      title: "Practice on messy, realistic scenarios.",
+      body: "Work through incomplete information, conflicting requirements and stakeholders who push back, the way real GRC work goes.",
+    },
+    {
+      title: "A structured path, so you stop guessing.",
+      body: "Twelve weeks that cover what entry-level GRC roles require, in the right order, so you stop piecing it together from scattered resources.",
+    },
+    {
+      title: "A cohort that keeps you going.",
+      body: "Live classes, real deadlines and classmates on the same path, so you finish what you start.",
+    },
+    {
+      title: "Hands-on with GRC tools and automation.",
+      body: "Learn the tools teams use to manage risk and compliance.",
+    },
+    {
+      title: "Interview readiness, practiced with a person.",
+      body: "A reviewed resume that presents your past experience as GRC experience, a mock interview with live feedback, and the ability to tell risk-focused roles from compliance-focused ones in any job ad.",
+    },
+    {
+      title: "Recordings until 45 days after your cohort ends,",
+      body: "so a missed class doesn't mean missed learning.",
+    },
+  ],
+};
+
+/**
+ * Section 7, part 2: tuition (USD). These numbers are for display only — what
+ * people are actually charged comes from the Stripe prices (STRIPE_PRICE_ID,
+ * STRIPE_PLAN_PRICE_ID) and the webinar promotion code. Keep them in sync.
+ */
+export const tuition = {
+  full: 5500,
+  planInstallment: 3000,
+  planPayments: 2,
+  /** When the plan payments are taken. */
+  planSchedule: "before the start date and at week 6",
+  webinarPrice: 5000,
+  webinarWindowHours: 48,
+  /** "How quickly could your investment pay off?" */
+  payoff: [
+    { raise: 10000, time: "~7 months" },
+    { raise: 20000, time: "~3–4 months" },
+    { raise: 30000, time: "~2 months" },
+  ],
+  marketNote:
+    "Live cybersecurity bootcamps typically cost $8,000–$16,000. Regal Cyber Academy delivers live, instructor-led GRC training for $5,500.",
+};
+
+export type PaymentOption = "full" | "plan";
 
 export type Faq = { q: string; a: string };
 

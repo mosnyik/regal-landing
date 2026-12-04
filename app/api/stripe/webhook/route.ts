@@ -56,15 +56,23 @@ function enrollmentId(session: Stripe.Checkout.Session) {
 async function setStatus(session: Stripe.Checkout.Session, paymentStatus: string) {
   const id = enrollmentId(session);
   if (!id) return 0;
-  return update("enrollments", (r) => r.id === id && r.paymentStatus !== "paid", { paymentStatus });
+  return update("enrollments", (r) => r.id === id && !PAID.includes(String(r.paymentStatus)), { paymentStatus });
 }
+
+/**
+ * "paid" = tuition paid in full. A payment-plan checkout only takes the first
+ * instalment, so it is recorded as "instalment-1-paid"; the second instalment
+ * is charged to the saved card from the Stripe Dashboard at week 6.
+ */
+const PAID = ["paid", "instalment-1-paid"];
 
 async function markPaid(session: Stripe.Checkout.Session) {
   const id = enrollmentId(session);
   if (!id) return;
-  // Only the first transition to "paid" sends the notification (webhooks can be retried).
-  const changed = await update("enrollments", (r) => r.id === id && r.paymentStatus !== "paid", {
-    paymentStatus: "paid",
+  const isPlan = session.metadata?.paymentPlan === "plan";
+  // Only the first transition to paid sends the notification (webhooks can be retried).
+  const changed = await update("enrollments", (r) => r.id === id && !PAID.includes(String(r.paymentStatus)), {
+    paymentStatus: isPlan ? "instalment-1-paid" : "paid",
     paidAt: new Date().toISOString(),
     stripeSessionId: session.id,
     amountPaid: session.amount_total != null ? (session.amount_total / 100).toFixed(2) : undefined,
@@ -74,8 +82,14 @@ async function markPaid(session: Stripe.Checkout.Session) {
     try {
       await sendMail({
         to: site.enrolmentEmail,
-        subject: `Payment received: ${session.metadata?.fullName ?? session.customer_details?.email ?? id}`,
-        text: `Enrollment ${id} has been paid.\nEmail: ${session.customer_details?.email ?? "—"}\nAmount: ${
+        subject: `${isPlan ? "Payment plan, instalment 1 received" : "Payment received"}: ${
+          session.metadata?.fullName ?? session.customer_details?.email ?? id
+        }`,
+        text: `${
+          isPlan
+            ? `Enrollment ${id} paid instalment 1 of 2 (payment plan). The card is saved on the Stripe customer: charge instalment 2 at week 6.`
+            : `Enrollment ${id} has been paid in full.`
+        }\nEmail: ${session.customer_details?.email ?? "—"}\nAmount: ${
           session.amount_total != null ? (session.amount_total / 100).toFixed(2) : "—"
         } ${session.currency?.toUpperCase() ?? ""}\nStripe session: ${session.id}`,
       });

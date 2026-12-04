@@ -136,7 +136,8 @@ pnpm dev
 | `SITE_URL` | Public URL, used for Stripe redirects and unsubscribe links |
 | `ENROLMENT_STATUS` | `open` or `closed` |
 | `STRIPE_SECRET_KEY` | Stripe secret key |
-| `STRIPE_PRICE_ID` | One-time USD tuition price |
+| `STRIPE_PRICE_ID` | One-time USD tuition price (pay in full, $5,500) |
+| `STRIPE_PLAN_PRICE_ID` | One-time USD price for one payment-plan instalment ($3,000). Checkout saves the card; charge instalment 2 from the Stripe Dashboard at week 6. The $500 webinar discount is a Stripe promotion code. |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret for `/api/stripe/webhook` |
 | `RESEND_API_KEY`, `MAIL_FROM` | Email notifications |
 | `ADMIN_TOKEN`, `UNSUBSCRIBE_SECRET` | Long random secrets; never commit them |

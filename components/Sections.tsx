@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import {
   audience,
   cohort,
+  comparison,
   costOfWaiting,
   curriculum,
   enrolmentStatus,
@@ -12,7 +13,10 @@ import {
   heroQuote,
   instructor,
   problem,
-  testimonial,
+  testimonials,
+  tuition,
+  walkAway,
+  webinars,
 } from "@/content/site";
 import { ContactForm } from "./ContactForm";
 import { EnrolButton } from "./Enroll";
@@ -237,29 +241,103 @@ export function Instructor() {
   );
 }
 
+/** Section 5: comparison table. */
+export function Different() {
+  const mark = (v: boolean | string) =>
+    v === true ? (
+      <span className="cmp-yes">
+        {Icons.check}
+        <span className="sr-only">Yes</span>
+      </span>
+    ) : v === false ? (
+      <span className="cmp-no" aria-label="No">
+        ✗
+      </span>
+    ) : (
+      <span className="cmp-text">{v}</span>
+    );
+  return (
+    <section className="section different" aria-labelledby="different-title">
+      <div className="wrap">
+        <div className="section-head">
+          <h2 id="different-title">{comparison.title}</h2>
+        </div>
+        <div className="cmp-scroll">
+          <table className="cmp">
+            <thead>
+              <tr>
+                <td />
+                {comparison.columns.map((c) => (
+                  <th key={c} scope="col">
+                    {c}
+                  </th>
+                ))}
+                <th scope="col" className="cmp-regal">
+                  Regal
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparison.rows.map((r) => (
+                <tr key={r.label}>
+                  <th scope="row">{r.label}</th>
+                  {r.others.map((v, i) => (
+                    <td key={i}>{mark(v)}</td>
+                  ))}
+                  <td className="cmp-regal">
+                    {mark(true)}
+                    {r.regal && <span className="cmp-note">{r.regal}</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="cmp-closing">{comparison.closing}</p>
+      </div>
+    </section>
+  );
+}
+
+/** Section 6: learner stories. Hidden until a real (non-placeholder) one is in content/site.ts. */
 export function Testimonials() {
-  // Hidden until the placeholder quote in content/site.ts is replaced with a real one.
-  if (testimonial.quote.trim().startsWith("[")) return null;
+  const stories = testimonials.filter((t) => !t.name.trim().startsWith("["));
+  if (stories.length === 0) return null;
   return (
     <section className="section testimonial" id="testimonials" aria-labelledby="testimonials-title">
       <div className="wrap">
-        <h2 id="testimonials-title" className="center">
-          Testimonials
-        </h2>
-        <figure className="quote">
-          <blockquote>
-            <p>&ldquo;{testimonial.quote}&rdquo;</p>
-          </blockquote>
-          <figcaption>
-            <span className="avatar" aria-hidden="true">
-              {testimonial.initials}
-            </span>
-            <span>
-              <strong>{testimonial.name}</strong>
-              <small>{testimonial.detail}</small>
-            </span>
-          </figcaption>
-        </figure>
+        <div className="section-head">
+          <h2 id="testimonials-title">Testimonials</h2>
+        </div>
+        <ul className="stories">
+          {stories.map((t) => (
+            <li key={t.name} className="story">
+              <dl>
+                <div>
+                  <dt>Starting point</dt>
+                  <dd>{t.startingPoint}</dd>
+                </div>
+                <div>
+                  <dt>What they built</dt>
+                  <dd>{t.built}</dd>
+                </div>
+                <div className="story-advice">
+                  <dt>Their advice</dt>
+                  <dd>&ldquo;{t.advice}&rdquo;</dd>
+                </div>
+              </dl>
+              <p className="story-who">
+                <span className="avatar" aria-hidden="true">
+                  {t.initials}
+                </span>
+                <span>
+                  <strong>{t.name}</strong>
+                  <small>{t.detail}</small>
+                </span>
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -302,17 +380,101 @@ export function Cohort() {
               <dd>{cohort.format}</dd>
             </div>
           </dl>
-          <footer className="cohort-cta">
-            <div className="cohort-actions">
-              <EnrolButton className="btn btn-lg" icon={Icons.arrowRight} />
-              <Link className="btn btn-lg btn-outline" href="/contact">
-                Talk to us first
-              </Link>
-            </div>
-          </footer>
         </article>
+
+        <div className="walkaway">
+          <h3 className="cohort-subhead">{walkAway.title}</h3>
+          <ul>
+            {walkAway.items.map((w) => (
+              <li key={w.title}>
+                <span className="tick" aria-hidden="true">
+                  {Icons.check}
+                </span>
+                <p>
+                  <strong>{w.title}</strong> {w.body}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <Tuition />
       </div>
     </section>
+  );
+}
+
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+/** Section 7, part 2: tuition options, payback and price context. */
+function Tuition() {
+  const showWebinar = webinars.enabled && webinars.items.length > 0;
+  return (
+    <div className="tuition" id="tuition">
+      <h3 className="cohort-subhead">Tuition</h3>
+      <ul className={`price-grid${showWebinar ? "" : " is-two"}`}>
+        <li className="price-card is-featured">
+          <p className="price-kicker">Pay in full</p>
+          <p className="price">
+            {usd(tuition.full)} <span>× 1 payment</span>
+          </p>
+          <p className="price-save">
+            Save {usd(tuition.planInstallment * tuition.planPayments - tuition.full)} vs. the payment plan
+          </p>
+          <p className="price-body">One payment. Full access to the 12-week program and class recordings.</p>
+          <EnrolButton className="btn" label={`Enroll for ${usd(tuition.full)}`} plan="full" />
+        </li>
+        <li className="price-card">
+          <p className="price-kicker">Payment plan</p>
+          <p className="price">
+            {usd(tuition.planInstallment)} <span>× {tuition.planPayments} payments</span>
+          </p>
+          <p className="price-body">Spread your tuition across two payments: {tuition.planSchedule}.</p>
+          <EnrolButton
+            className="btn btn-outline"
+            label={`Start with ${usd(tuition.planInstallment)}`}
+            plan="plan"
+          />
+        </li>
+        {showWebinar && (
+          <li className="price-card">
+            <p className="price-kicker">Webinar price</p>
+            <p className="price">
+              {usd(tuition.webinarPrice)} <span>× 1 payment</span>
+            </p>
+            <p className="price-save">Save {usd(tuition.full - tuition.webinarPrice)} on the regular price</p>
+            <p className="price-body">
+              For webinar attendees who enroll within {tuition.webinarWindowHours} hours of the session.
+            </p>
+            <Link className="btn btn-outline" href="/webinars">
+              Register for the free webinar
+            </Link>
+          </li>
+        )}
+      </ul>
+
+      <div className="payoff">
+        <div>
+          <h4>How quickly could your investment pay off?</h4>
+          <table>
+            <tbody>
+              {tuition.payoff.map((p) => (
+                <tr key={p.raise}>
+                  <th scope="row">If your salary rises {usd(p.raise)}/yr</th>
+                  <td>{p.time}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="payoff-note">
+          <p>{tuition.marketNote}</p>
+          <Link className="btn btn-outline" href="/contact">
+            Talk to us
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
 

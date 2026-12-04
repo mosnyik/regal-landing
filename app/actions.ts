@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { cohortRecordLabel, enrolmentStatus, site } from "@/content/site";
+import { cohortRecordLabel, enrolmentStatus, site, type PaymentOption } from "@/content/site";
 import { createEnrollmentCheckout, isStripeConfigured } from "@/lib/stripe";
 import { checkSpam } from "@/lib/spam";
 import { insert, insertUniqueEmail, update } from "@/lib/store";
@@ -86,6 +86,7 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
     industry: str(fd, "industry", 160),
   };
   const consent = fd.get("consent") === "on";
+  const plan: PaymentOption = fd.get("plan") === "plan" ? "plan" : "full";
 
   const errors: FieldErrors = {};
   if (!values.fullName) errors.fullName = "Please enter your full name.";
@@ -104,8 +105,10 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
       : { status: "error", message: "Too many submissions. Please try again later.", values };
   }
 
-  if (!isStripeConfigured()) {
-    console.error("[enrollment] Stripe is not configured (STRIPE_SECRET_KEY / STRIPE_PRICE_ID)");
+  if (!isStripeConfigured(plan)) {
+    console.error(
+      `[enrollment] Stripe is not configured for "${plan}" (STRIPE_SECRET_KEY / STRIPE_PRICE_ID / STRIPE_PLAN_PRICE_ID)`,
+    );
     return {
       status: "error",
       message: "Online payment is temporarily unavailable. Please email us to complete your enrollment.",
@@ -120,6 +123,7 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
       ...values,
       consent: true,
       cohort: cohortRecordLabel,
+      paymentPlan: plan,
       paymentStatus: "pending",
     });
   } catch (err) {
@@ -132,7 +136,7 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
       to: site.enrolmentEmail,
       replyTo: values.email,
       subject: `New enrollment: ${values.fullName}`,
-      text: `A new enrollment was submitted (payment pending).\n\nid: ${record.id}\n${formatFields(values)}`,
+      text: `A new enrollment was submitted (payment pending).\n\nid: ${record.id}\npayment: ${plan === "plan" ? "payment plan" : "pay in full"}\n${formatFields(values)}`,
     });
   } catch (mailErr) {
     // The enrollment is saved; don't block the learner from paying.
@@ -145,6 +149,7 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
       email: values.email,
       fullName: values.fullName,
       cohort: cohortRecordLabel,
+      plan,
     });
     await update("enrollments", (r) => r.id === record.id, { stripeSessionId: session.id });
     return { status: "success", redirectTo: session.url! };

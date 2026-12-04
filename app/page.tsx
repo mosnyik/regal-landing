@@ -1,4 +1,13 @@
-import { ActionBar, Approach, Cohort, CostOfWaiting, Hero, Problem, Testimonials } from "@/components/Sections";
+import {
+  ActionBar,
+  Approach,
+  Cohort,
+  CostOfWaiting,
+  Different,
+  Hero,
+  Problem,
+  Testimonials,
+} from "@/components/Sections";
 
 export default function Home() {
   return (
@@ -7,6 +16,7 @@ export default function Home() {
       <Problem />
       <CostOfWaiting />
       <Approach />
+      <Different />
       <Testimonials />
       <Cohort />
       <ActionBar />
