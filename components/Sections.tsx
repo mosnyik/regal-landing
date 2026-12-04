@@ -67,17 +67,17 @@ export function Hero() {
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <h1 id="hero-title" className="rise">
-            {site.name}
+            Go from career changer to job-ready GRC professional in 12 weeks, with no tech background required.
           </h1>
           <p className="hero-lede rise" style={{ ["--d" as string]: 1 }}>
-            Live, hands-on GRC training led by experienced professionals. Built for career changers and anyone
-            transitioning into cybersecurity.
+            Live, instructor-led training with hands-on labs, a portfolio project you can show employers, and resume
+            and interview prep.
           </p>
           <div className="hero-actions rise" style={{ ["--d" as string]: 2 }}>
-            <Link className="btn btn-lg btn-outline" href="/programs">
-              Focus {Icons.arrowRight}
+            <EnrolButton className="btn btn-lg" icon={Icons.arrowRight} label={`Enroll in the ${cohort.name}`} />
+            <Link className="btn btn-lg btn-outline" href="/contact">
+              Talk to us first
             </Link>
-            <EnrolButton className="btn btn-lg" icon={Icons.arrowRight} />
           </div>
           <ul className="hero-points rise" style={{ ["--d" as string]: 3 }}>
             {heroPoints.map((p) => (
