@@ -9,6 +9,7 @@ import {
   curriculum,
   enrolmentStatus,
   faqs,
+  heroImage,
   heroPoints,
   heroQuote,
   instructor,
@@ -68,8 +69,6 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      {/* Photo: Taylor Vick on Unsplash (Unsplash License). */}
-      <Image className="hero-bg" src="/hero-datacenter.jpg" alt="" fill priority sizes="100vw" />
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <h1 id="hero-title" className="rise">
@@ -100,6 +99,12 @@ export function Hero() {
               <blockquote>&ldquo;{heroQuote.quote}&rdquo;</blockquote>
               <figcaption>{heroQuote.name}</figcaption>
             </figure>
+          )}
+        </div>
+        {/* Image slot: plain white until heroImage.src is set in content/site.ts. */}
+        <div className="hero-media">
+          {heroImage.src && (
+            <Image src={heroImage.src} alt={heroImage.alt} fill priority sizes="(max-width: 900px) 100vw, 45vw" />
           )}
         </div>
       </div>

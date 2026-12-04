@@ -154,14 +154,11 @@ svg { flex: none; }
 .badge-dot { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; }
 
 /* ---------------------------------------------------------------- Hero */
-.hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(5.5rem, 11vw, 9rem) clamp(5rem, 10vw, 8rem); background: var(--white); border-bottom: 1px solid var(--line); }
-.hero-bg { z-index: -2; object-fit: cover; object-position: 70% center; }
-/* White fade over the photo so the text side stays clean and readable. */
-.hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(90deg, var(--white) 0%, rgba(255, 253, 249, 0.96) 34%, rgba(255, 253, 249, 0.72) 56%, rgba(255, 253, 249, 0.12) 100%);
-}
-.hero-grid { display: grid; grid-template-columns: minmax(0, 640px); }
+.hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4.5rem, 9vw, 7rem); background: var(--ivory); border-bottom: 1px solid var(--line); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+/* Reserved image space: plain white until an image is set (heroImage in content/site.ts). */
+.hero-media { position: relative; aspect-ratio: 4 / 5; max-height: 640px; width: 100%; background: #fff; border-radius: var(--radius); overflow: hidden; }
+.hero-media img { object-fit: cover; }
 .hero-copy { display: grid; gap: 1.6rem; justify-items: start; min-width: 0; text-align: left; }
 .hero h1 { max-width: 22ch; font-size: clamp(2.2rem, 4.8vw, 3.8rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; }
 .hero-lede { max-width: 54ch; font-size: 1.08rem; line-height: 1.75; color: var(--muted); }
@@ -445,7 +442,8 @@ svg { flex: none; }
 @media (max-width: 900px) {
   .who-grid, .faq-grid, .instructor-card, .problem-grid, .payoff { grid-template-columns: 1fr; }
   .price-grid, .price-grid.is-two { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
-  .hero::before { background: linear-gradient(180deg, rgba(255, 253, 249, 0.8) 0%, rgba(255, 253, 249, 0.88) 55%, rgba(255, 253, 249, 0.97) 100%); }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-media { max-height: 420px; aspect-ratio: 4 / 3; }
   .instructor-photo { max-width: 380px; }
   .faq-intro, .who-head { position: static; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
