@@ -160,7 +160,7 @@ svg { flex: none; }
 /* Reserved image space: plain white until an image is set (heroImage in content/site.ts). */
 
 .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; justify-items: start; min-width: 0; text-align: left; }
-.hero h1 { justify-self: center; text-align: center; max-width: 26ch; text-wrap: balance; font-size: clamp(1.9rem, 3.6vw, 3.1rem); line-height: 1.14; letter-spacing: -0.015em; font-weight: 600; }
+.hero h1 { justify-self: center; text-align: center; text-transform: uppercase; color: #000; max-width: 26ch; text-wrap: balance; font-size: clamp(1.9rem, 3.6vw, 3.1rem); line-height: 1.14; letter-spacing: -0.015em; font-weight: 600; }
 .hero-lede { max-width: 54ch; font-size: 1.08rem; line-height: 1.75; color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.8rem; margin-top: 0.4rem; }
 .hero-points {
@@ -214,15 +214,17 @@ svg { flex: none; }
 .cmp th, .cmp td { padding: 1.1rem 1rem; text-align: center; border-bottom: 1px solid var(--line-strong); vertical-align: middle; }
 .cmp thead th { font: 600 0.82rem/1.35 var(--display); color: var(--muted); }
 .cmp tbody th { text-align: left; font: 600 1rem/1.35 var(--display); color: var(--ink); }
-.cmp .cmp-regal { background: #fff; color: var(--ink); border-inline: 1px solid var(--line); }
-.cmp thead .cmp-regal { color: var(--ink); font-size: 1rem; border-top: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
+.cmp .cmp-regal { background: var(--ink); color: #fff; }
+.cmp thead .cmp-regal { background: var(--ink); color: #fff; font-size: 1rem; border-color: var(--ink); border-radius: var(--radius) var(--radius) 0 0; }
 .cmp tbody tr:last-child .cmp-regal { border-radius: 0 0 var(--radius) var(--radius); }
-.cmp td.cmp-regal { border-bottom-color: var(--line); }
+.cmp td.cmp-regal { border-bottom-color: var(--line-dark); }
+/* Brighter tick so it stands out on the dark column. */
+.cmp-regal .cmp-yes { color: #5ccfa8; }
 .cmp-no { color: var(--muted-2); font-size: 1.05rem; }
 .cmp-text { color: var(--muted); }
 .cmp-yes { display: inline-grid; place-items: center; color: var(--mint); vertical-align: middle; }
 .cmp-yes svg { width: 18px; height: 18px; }
-.cmp-note { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: var(--text); }
+.cmp-note { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: rgba(255, 255, 255, 0.85); }
 .cmp-closing { max-width: 64ch; margin-top: 2.5rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.7; color: var(--text); }
 
 /* -------------------------------------------------------- Learner stories */
@@ -281,7 +283,7 @@ svg { flex: none; }
 .cohort-card { max-width: 980px; margin-inline: auto; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .cohort-card header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 1.6rem clamp(1.4rem, 3vw, 2.25rem); border-bottom: 1px solid var(--line); }
 .cohort-card h3 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); color: var(--ink); }
-.status-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--mint-soft); color: var(--mint); font-size: 0.72rem; font-weight: 500; }
+.status-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--mint-soft); color: var(--mint); font-size: 0.72rem; font-weight: 700; }
 .status-pill.is-closed { background: var(--ivory-2); color: var(--muted); }
 .cohort-card dl { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
 .cohort-card dl div { padding: 1.75rem clamp(1.4rem, 3vw, 2.25rem); border-right: 1px solid var(--line); }

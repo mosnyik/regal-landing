@@ -142,7 +142,7 @@ export function Approach() {
     <section className="section approach" aria-labelledby="approach-title">
       <div className="wrap">
         <div className="section-head">
-          <h2 id="approach-title">A Clear Path from Learning GRC to Job-Ready</h2>
+          <h2 id="approach-title">A Clear Path From Learning GRC To Job-Ready</h2>
           <p className="sub">
             Our program is built for exactly this gap: getting you work-ready, not just certified.
           </p>
@@ -425,9 +425,10 @@ function Tuition() {
           <p className="price">
             {usd(tuition.planInstallment)} <span>× {tuition.planPayments} payments</span>
           </p>
+          <p className="price-save">Flexible payment option</p>
           <p className="price-body">Spread your tuition across two payments: {tuition.planSchedule}.</p>
           <EnrolButton
-            className="btn btn-outline"
+            className="btn"
             label={`Start with ${usd(tuition.planInstallment)}`}
             plan="plan"
           />
@@ -450,7 +451,7 @@ function Tuition() {
         </div>
         <div className="payoff-note">
           <p>{tuition.marketNote}</p>
-          <Link className="btn btn-outline" href="/contact">
+          <Link className="btn" href="/contact">
             Talk to us
           </Link>
         </div>
@@ -470,7 +471,7 @@ export function Faq({ as: Heading = "h2", short = false }: { as?: "h1" | "h2"; s
       <div className="wrap faq-grid">
         <div className="faq-intro">
           <Heading id="faq-title" className="faq-title">
-            {short ? "Questions? We've got answers." : "FAQ"}
+            {short ? "We Have Your Questions Answered" : "FAQ"}
           </Heading>
           {short && (
             <Link className="btn btn-outline" href="/faq">
