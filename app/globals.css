@@ -1,7 +1,7 @@
 /* Regal Cyber Academy — landing page.
-   Warm ivory paper, deep teal ink, Plus Jakarta Sans headings with Inter
-   body text (two fonts only), hairline rules instead of shadows, and
-   generous space. The brand's teal and mint are used sparingly as accents. */
+   White pages with light grey bands, deep teal headings, black body text,
+   one font (Inter: semibold headings, regular body), hairline rules instead
+   of shadows, and generous space. Green is used sparingly, as small accents. */
 :root {
   /* Paper and ink */
   --ivory: #ffffff;
@@ -27,7 +27,7 @@
   --on-dark-2: rgba(247, 244, 238, 0.58);
   --danger: #a3271b;
 
-  --display: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-sm: 4px;
@@ -52,7 +52,7 @@ body {
 }
 img { max-width: 100%; height: auto; display: block; }
 h1, h2, h3 {
-  margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: -0.02em;
+  margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: -0.015em;
  text-wrap: balance; color: var(--ink);
 }
 h2 { font-size: clamp(2rem, 3.8vw, 2.9rem); line-height: 1.12; }
@@ -160,7 +160,7 @@ svg { flex: none; }
 /* Reserved image space: plain white until an image is set (heroImage in content/site.ts). */
 
 .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; justify-items: start; min-width: 0; text-align: left; }
-.hero h1 { max-width: 26ch; font-size: clamp(1.9rem, 3.6vw, 3.1rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 700; }
+.hero h1 { justify-self: center; text-align: center; max-width: 26ch; text-wrap: balance; font-size: clamp(1.9rem, 3.6vw, 3.1rem); line-height: 1.14; letter-spacing: -0.015em; font-weight: 600; }
 .hero-lede { max-width: 54ch; font-size: 1.08rem; line-height: 1.75; color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.8rem; margin-top: 0.4rem; }
 .hero-points {
@@ -191,7 +191,7 @@ svg { flex: none; }
 .card p { color: var(--muted); font-size: 0.98rem; }
 .icon-tile { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--teal-deep); }
 .icon-tile svg { width: 18px; height: 18px; }
-.learn .learn-title { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; font-weight: 700; }
+.learn .learn-title { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.12; font-weight: 600; }
 .learn-sub { margin-top: -0.5rem; font: 500 clamp(1.15rem, 2vw, 1.4rem)/1.35 var(--display); color: var(--teal-deep); }
 .learn-grid { gap: clamp(2.75rem, 5vw, 4.5rem) clamp(2rem, 4vw, 3.5rem); }
 
@@ -334,7 +334,7 @@ svg { flex: none; }
 .section.faq { background: var(--surface); }
 .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(3rem, 6vw, 6rem); align-items: start; }
 .faq-intro { display: grid; gap: 1.1rem; justify-items: start; position: sticky; top: calc(var(--header-h) + 2rem); }
-.faq-intro .faq-title { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; font-weight: 700; }
+.faq-intro .faq-title { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.12; font-weight: 600; }
 .faq-list { border-top: 1px solid var(--line-strong); }
 .faq-list details { border-bottom: 1px solid var(--line); }
 .faq-list summary {
@@ -357,10 +357,10 @@ svg { flex: none; }
 .contact-form { max-width: 760px; padding: clamp(1.6rem, 4vw, 2.5rem); border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); }
 
 /* Inner pages */
-.section-head h1, .faq-intro h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; }
+.section-head h1, .faq-intro h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.12; }
 .page-head { padding-block: clamp(4.5rem, 9vw, 7rem) 0; }
 .page-head .wrap { display: grid; gap: 1.25rem; }
-.page-head h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; }
+.page-head h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1.12; letter-spacing: -0.015em; font-weight: 600; }
 .events { padding-top: clamp(2.5rem, 5vw, 4rem); }
 .events .webinar-card { max-width: 560px; }
 
@@ -409,7 +409,7 @@ svg { flex: none; }
 /* ------------------------------------------------------- Legal pages */
 .legal { padding-block: clamp(4rem, 8vw, 6rem); }
 .legal .wrap { max-width: 780px; display: grid; gap: 1.1rem; justify-items: start; }
-.legal h1 { font-size: clamp(2.4rem, 5vw, 3.4rem); line-height: 1.08; font-weight: 700; }
+.legal h1 { font-size: clamp(2.4rem, 5vw, 3.4rem); line-height: 1.12; font-weight: 600; }
 .legal h2 { font-size: clamp(1.4rem, 2.8vw, 1.8rem); margin-top: 1.4rem; }
 .legal p, .legal li { color: var(--muted); }
 .legal a:not(.btn) { color: var(--teal-deep); }

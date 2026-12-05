@@ -5,9 +5,8 @@ import { enrolmentStatus, site, webinars } from "@/content/site";
 import { EnrolLink, EnrolProvider } from "@/components/Enroll";
 import { Header } from "@/components/Header";
 import { WebinarBar } from "@/components/Webinar";
-// Two fonts only, self-hosted from the packages (no build-time fetch).
-// Headings: Plus Jakarta Sans. Body: Inter.
-import "@fontsource-variable/plus-jakarta-sans/wght.css";
+// One font, self-hosted from the package (no build-time fetch).
+// Inter for both headings (semibold) and body text.
 import "@fontsource-variable/inter/wght.css";
 import "./globals.css";
 
