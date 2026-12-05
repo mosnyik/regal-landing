@@ -104,16 +104,6 @@ export const webinars = {
 
 /* ------------------------------------------------------------------ */
 
-/**
- * Hero image, shown to the right of the headline. While `src` is null the
- * space stays as a plain white block. To add one, put the file in /public
- * (e.g. /public/hero.jpg, roughly 4:5 portrait) and set src: "/hero.jpg".
- */
-export const heroImage = {
-  src: null as string | null,
-  alt: "",
-};
-
 /** Short points under the hero buttons. */
 export const heroPoints = [
   "No GRC background required",

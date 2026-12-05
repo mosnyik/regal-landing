@@ -156,12 +156,11 @@ svg { flex: none; }
 
 /* ---------------------------------------------------------------- Hero */
 .hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4.5rem, 9vw, 7rem); background: var(--ivory); border-bottom: 1px solid var(--line); }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* Reserved image space: plain white until an image is set (heroImage in content/site.ts). */
-.hero-media { position: relative; aspect-ratio: 4 / 5; max-height: 640px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.hero-media img { object-fit: cover; }
-.hero-copy { display: grid; gap: 1.6rem; justify-items: start; min-width: 0; text-align: left; }
-.hero h1 { max-width: 22ch; font-size: clamp(2.2rem, 4.8vw, 3.8rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; }
+
+.hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; justify-items: start; min-width: 0; text-align: left; }
+.hero h1 { max-width: 26ch; font-size: clamp(1.9rem, 3.6vw, 3.1rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 700; }
 .hero-lede { max-width: 54ch; font-size: 1.08rem; line-height: 1.75; color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.8rem; margin-top: 0.4rem; }
 .hero-points {
@@ -208,7 +207,9 @@ svg { flex: none; }
 
 /* --------------------------------------------- What makes us different */
 .different { background: var(--surface); }
-.cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* position: relative keeps the screen-reader-only labels inside the scroll box;
+   without it they sit outside it and widen the page on phones. */
+.cmp-scroll { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cmp { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.95rem; }
 .cmp th, .cmp td { padding: 1.1rem 1rem; text-align: center; border-bottom: 1px solid var(--line-strong); vertical-align: middle; }
 .cmp thead th { font: 600 0.82rem/1.35 var(--display); color: var(--muted); }
@@ -443,8 +444,6 @@ svg { flex: none; }
 @media (max-width: 900px) {
   .who-grid, .faq-grid, .instructor-card, .problem-grid, .payoff { grid-template-columns: 1fr; }
   .price-grid, .price-grid.is-two { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
-  .hero-grid { grid-template-columns: 1fr; }
-  .hero-media { max-height: 420px; aspect-ratio: 4 / 3; }
   .instructor-photo { max-width: 380px; }
   .faq-intro, .who-head { position: static; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
@@ -471,6 +470,9 @@ svg { flex: none; }
   .hero-points { flex-direction: column; align-items: flex-start; }
   .hero-actions { width: 100%; }
   .hero-actions .btn { flex: 1 1 100%; }
+  /* Long button labels wrap instead of pushing the page wider than the screen. */
+  .btn { white-space: normal; line-height: 1.3; }
+  .btn-lg { padding-inline: 1.25rem; letter-spacing: 0.12em; }
   .webinar-bar { flex-wrap: nowrap; justify-content: space-between; font-size: 0.78rem; gap: 0.75rem; text-align: left; }
   .webinar-bar-tag { display: none; }
   .webinar-bar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
