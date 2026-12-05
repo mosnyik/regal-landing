@@ -17,7 +17,6 @@ import {
   testimonials,
   tuition,
   walkAway,
-  webinars,
 } from "@/content/site";
 import { ContactForm } from "./ContactForm";
 import { EnrolButton } from "./Enroll";
@@ -413,11 +412,10 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /** Section 7, part 2: tuition options, payback and price context. */
 function Tuition() {
-  const showWebinar = webinars.enabled && webinars.items.length > 0;
   return (
     <div className="tuition" id="tuition">
       <h3 className="cohort-subhead">Tuition</h3>
-      <ul className={`price-grid${showWebinar ? "" : " is-two"}`}>
+      <ul className="price-grid is-two">
         <li className="price-card is-featured">
           <p className="price-kicker">Pay in full</p>
           <p className="price">
@@ -441,21 +439,6 @@ function Tuition() {
             plan="plan"
           />
         </li>
-        {showWebinar && (
-          <li className="price-card">
-            <p className="price-kicker">Webinar price</p>
-            <p className="price">
-              {usd(tuition.webinarPrice)} <span>× 1 payment</span>
-            </p>
-            <p className="price-save">Save {usd(tuition.full - tuition.webinarPrice)} on the regular price</p>
-            <p className="price-body">
-              For webinar attendees who enroll within {tuition.webinarWindowHours} hours of the session.
-            </p>
-            <Link className="btn btn-outline" href="/webinars">
-              Register for the free webinar
-            </Link>
-          </li>
-        )}
       </ul>
 
       <div className="payoff">
