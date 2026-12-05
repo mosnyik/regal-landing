@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#f7f4ee" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 const showWebinars = webinars.enabled && webinars.items.length > 0;
 

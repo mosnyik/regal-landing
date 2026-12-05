@@ -4,9 +4,10 @@
    generous space. The brand's teal and mint are used sparingly as accents. */
 :root {
   /* Paper and ink */
-  --ivory: #f7f4ee;
-  --ivory-2: #efeae1;
-  --white: #fffdf9;
+  --ivory: #ffffff;
+  --ivory-2: #f4f5f5;
+  --surface: #f7f8f8; /* light grey band for alternating sections */
+  --white: #ffffff;
   --ink: #0b2e33;
   --ink-2: #123b40;
   --text: #000;
@@ -16,11 +17,11 @@
   --teal: #028090;
   --teal-deep: #016a77;
   --teal-soft: #e6f2f3;
-  --mint: #02c39a;
-  --mint-soft: #e3f1ea;
+  --mint: #2e8b6f; /* toned-down accent green: ticks, small highlights only */
+  --mint-soft: #eef5f2;
   /* Hairlines */
-  --line: #e2dbcf;
-  --line-strong: #cdc4b4;
+  --line: #e6e8e7;
+  --line-strong: #d3d7d5;
   --line-dark: rgba(247, 244, 238, 0.14);
   --on-dark: rgba(247, 244, 238, 0.8);
   --on-dark-2: rgba(247, 244, 238, 0.58);
@@ -157,7 +158,7 @@ svg { flex: none; }
 .hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4.5rem, 9vw, 7rem); background: var(--ivory); border-bottom: 1px solid var(--line); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
 /* Reserved image space: plain white until an image is set (heroImage in content/site.ts). */
-.hero-media { position: relative; aspect-ratio: 4 / 5; max-height: 640px; width: 100%; background: #fff; border-radius: var(--radius); overflow: hidden; }
+.hero-media { position: relative; aspect-ratio: 4 / 5; max-height: 640px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .hero-media img { object-fit: cover; }
 .hero-copy { display: grid; gap: 1.6rem; justify-items: start; min-width: 0; text-align: left; }
 .hero h1 { max-width: 22ch; font-size: clamp(2.2rem, 4.8vw, 3.8rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; }
@@ -196,32 +197,31 @@ svg { flex: none; }
 .learn-grid { gap: clamp(2.75rem, 5vw, 4.5rem) clamp(2rem, 4vw, 3.5rem); }
 
 /* ----------------------------------------- Problem + cost of waiting */
-/* One soft mint band: the problem, then what waiting costs. */
-.problem, .cost { background: var(--mint-soft); }
+/* One light grey band: the problem, then what waiting costs. */
+.problem, .cost { background: var(--surface); }
 .problem { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
 .cost { padding-top: clamp(2.5rem, 5vw, 4rem); }
 .problem-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
 .problem h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }
 .problem-body { font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.75; color: var(--text); }
-.cost .card { border-top-color: var(--teal); }
-.cost .card h3 { color: var(--teal-deep); }
+.cost .card { border-top-color: var(--line-strong); }
 
 /* --------------------------------------------- What makes us different */
-.different { background: var(--mint-soft); }
+.different { background: var(--surface); }
 .cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cmp { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.95rem; }
 .cmp th, .cmp td { padding: 1.1rem 1rem; text-align: center; border-bottom: 1px solid var(--line-strong); vertical-align: middle; }
 .cmp thead th { font: 600 0.82rem/1.35 var(--display); color: var(--muted); }
 .cmp tbody th { text-align: left; font: 600 1rem/1.35 var(--display); color: var(--ink); }
-.cmp .cmp-regal { background: var(--ink); color: var(--ivory); }
-.cmp thead .cmp-regal { color: var(--mint); font-size: 1rem; border-radius: var(--radius) var(--radius) 0 0; }
+.cmp .cmp-regal { background: #fff; color: var(--ink); border-inline: 1px solid var(--line); }
+.cmp thead .cmp-regal { color: var(--ink); font-size: 1rem; border-top: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
 .cmp tbody tr:last-child .cmp-regal { border-radius: 0 0 var(--radius) var(--radius); }
-.cmp td.cmp-regal { border-bottom-color: var(--line-dark); }
+.cmp td.cmp-regal { border-bottom-color: var(--line); }
 .cmp-no { color: var(--muted-2); font-size: 1.05rem; }
 .cmp-text { color: var(--muted); }
 .cmp-yes { display: inline-grid; place-items: center; color: var(--mint); vertical-align: middle; }
 .cmp-yes svg { width: 18px; height: 18px; }
-.cmp-note { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: var(--on-dark); }
+.cmp-note { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: var(--text); }
 .cmp-closing { max-width: 64ch; margin-top: 2.5rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.7; color: var(--text); }
 
 /* -------------------------------------------------------- Learner stories */
@@ -277,10 +277,10 @@ svg { flex: none; }
 
 /* ------------------------------------------------------------- Cohort */
 .cohort .section-head { margin-inline: auto; text-align: center; justify-items: center; }
-.cohort-card { max-width: 980px; margin-inline: auto; background: #fff; color: var(--ink); border-radius: var(--radius); overflow: hidden; }
+.cohort-card { max-width: 980px; margin-inline: auto; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .cohort-card header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 1.6rem clamp(1.4rem, 3vw, 2.25rem); border-bottom: 1px solid var(--line); }
 .cohort-card h3 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); color: var(--ink); }
-.status-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: #e8f6f1; color: #04745c; font-size: 0.72rem; font-weight: 500; }
+.status-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--mint-soft); color: var(--mint); font-size: 0.72rem; font-weight: 500; }
 .status-pill.is-closed { background: var(--ivory-2); color: var(--muted); }
 .cohort-card dl { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
 .cohort-card dl div { padding: 1.75rem clamp(1.4rem, 3vw, 2.25rem); border-right: 1px solid var(--line); }
@@ -295,23 +295,23 @@ svg { flex: none; }
 .dark .cohort-card .btn-outline:hover { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
 .cohort-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; }
 
-/* What you walk away with + tuition, inside the dark cohort section. */
+/* What you walk away with + tuition, inside the cohort section. */
 .walkaway, .tuition { max-width: 980px; margin: clamp(4rem, 8vw, 6rem) auto 0; }
 .cohort-subhead { margin-bottom: 2rem; font-size: clamp(1.6rem, 3vw, 2.2rem); text-align: center; }
 .walkaway ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2.5rem; }
-.walkaway li { display: flex; align-items: flex-start; gap: 0.8rem; padding-top: 1.4rem; border-top: 1px solid var(--line-dark); }
+.walkaway li { display: flex; align-items: flex-start; gap: 0.8rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
 .walkaway .tick { margin-top: 0.3rem; color: var(--mint); }
-.walkaway p { color: var(--on-dark); font-size: 0.98rem; line-height: 1.65; }
-.walkaway strong { color: var(--ivory); font-weight: 600; }
+.walkaway p { color: var(--text); font-size: 0.98rem; line-height: 1.65; }
+.walkaway strong { color: var(--ink); font-weight: 600; }
 
 .price-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
 .price-grid.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.price-card { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem 1.75rem; background: #fff; color: var(--ink); border-radius: var(--radius); border: 2px solid transparent; }
-.price-card.is-featured { border-color: var(--mint); }
+.price-card { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem 1.75rem; background: #fff; color: var(--ink); border-radius: var(--radius); border: 1px solid var(--line); }
+.price-card.is-featured { border: 2px solid var(--ink); }
 .price-kicker { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--teal-deep); }
 .price { font: 700 clamp(2rem, 3.5vw, 2.6rem)/1.1 var(--display); letter-spacing: -0.02em; }
 .price span { font: 500 0.9rem/1 var(--body); letter-spacing: 0; color: var(--muted); }
-.price-save { align-self: flex-start; padding: 0.3rem 0.75rem; border-radius: 999px; background: #e8f6f1; color: #04745c; font-size: 0.78rem; font-weight: 500; }
+.price-save { align-self: flex-start; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--mint-soft); color: var(--mint); font-size: 0.78rem; font-weight: 500; }
 .price-body { flex: 1; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
 .price-card .btn { margin-top: 0.75rem; width: 100%; padding-inline: 1rem; letter-spacing: 0.1em; white-space: normal; line-height: 1.3; }
 .walkaway .tick svg { width: 14px; height: 14px; }
@@ -320,16 +320,17 @@ svg { flex: none; }
 .dark .price-card .btn-outline { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .dark .price-card .btn-outline:hover { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
 
-.payoff { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(2rem, 5vw, 4rem); margin-top: 2.5rem; padding: 2rem clamp(1.4rem, 3vw, 2.25rem); border: 1px solid var(--line-dark); border-radius: var(--radius); }
-.payoff h4 { margin-bottom: 1rem; font: 600 1.2rem/1.35 var(--display); color: var(--ivory); }
+.payoff { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(2rem, 5vw, 4rem); margin-top: 2.5rem; padding: 2rem clamp(1.4rem, 3vw, 2.25rem); background: var(--surface); border-radius: var(--radius); }
+.payoff h4 { margin-bottom: 1rem; font: 600 1.2rem/1.35 var(--display); color: var(--ink); }
 .payoff table { width: 100%; border-collapse: collapse; }
-.payoff th, .payoff td { padding: 0.7rem 0; border-bottom: 1px solid var(--line-dark); font-size: 0.95rem; }
-.payoff th { text-align: left; font-weight: 400; color: var(--on-dark); }
-.payoff td { text-align: right; font: 600 1rem/1 var(--display); color: var(--mint); white-space: nowrap; }
+.payoff th, .payoff td { padding: 0.7rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+.payoff th { text-align: left; font-weight: 400; color: var(--text); }
+.payoff td { text-align: right; font: 600 1rem/1 var(--display); color: var(--ink); white-space: nowrap; }
 .payoff-note { display: grid; gap: 1.25rem; align-content: center; justify-items: start; }
-.payoff-note p { color: var(--on-dark); line-height: 1.7; }
+.payoff-note p { color: var(--text); line-height: 1.7; }
 
 /* ---------------------------------------------------------------- FAQ */
+.section.faq { background: var(--surface); }
 .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(3rem, 6vw, 6rem); align-items: start; }
 .faq-intro { display: grid; gap: 1.1rem; justify-items: start; position: sticky; top: calc(var(--header-h) + 2rem); }
 .faq-intro .faq-title { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; font-weight: 700; }
@@ -487,8 +488,8 @@ svg { flex: none; }
   html { scroll-behavior: auto; }
 }
 
-/* Final call to action: teal band so it stands apart from the dark footer. */
-.section.final-cta { background: var(--teal-deep); }
+/* Final call to action: one contained dark card on white (no full-width colour band). */
+.final-card { padding: clamp(2.25rem, 5vw, 4rem); background: var(--ink); color: var(--ivory); border-radius: calc(var(--radius) * 2); }
 .final-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
 .final-copy { display: grid; gap: 1.25rem; justify-items: start; }
 .final-copy h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }

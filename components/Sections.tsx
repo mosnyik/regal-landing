@@ -350,7 +350,7 @@ export function Testimonials() {
 
 export function Cohort() {
   return (
-    <section className="section cohort dark" id="enroll" aria-labelledby="cohort-title">
+    <section className="section cohort" id="enroll" aria-labelledby="cohort-title">
       <div className="wrap">
         <div className="section-head">
           <h2 id="cohort-title">Your GRC Journey Starts Here.</h2>
@@ -536,35 +536,37 @@ export function Contact() {
 export function FinalCta() {
   const story = testimonials.find((t) => !t.name.trim().startsWith("["));
   return (
-    <section className="section final-cta dark" aria-labelledby="final-title">
-      <div className="wrap final-grid">
-        <div className="final-copy">
-          <h2 id="final-title">
-            {isOpen
-              ? `The ${cohort.name} starts ${starts}. Seats are limited.`
-              : `Enrollment for the ${cohort.name} is closed.`}
-          </h2>
-          <p className="sub">
-            {isOpen
-              ? `Enroll now, or talk to us first. Late enrollment closes ${fmt(cohort.lateEnrolmentCloses)}.`
-              : "Join the waitlist and we'll email you when enrollment opens for the next cohort."}
-          </p>
-          <div className="cohort-actions final-actions">
-            <EnrolButton className="btn btn-lg btn-white" icon={Icons.arrowRight} />
-            <Link className="btn btn-lg btn-outline" href="/contact">
-              Talk to us first
-            </Link>
+    <section className="section final-cta" aria-labelledby="final-title">
+      <div className="wrap">
+        <div className="final-card final-grid dark">
+          <div className="final-copy">
+            <h2 id="final-title">
+              {isOpen
+                ? `The ${cohort.name} starts ${starts}. Seats are limited.`
+                : `Enrollment for the ${cohort.name} is closed.`}
+            </h2>
+            <p className="sub">
+              {isOpen
+                ? `Enroll now, or talk to us first. Late enrollment closes ${fmt(cohort.lateEnrolmentCloses)}.`
+                : "Join the waitlist and we'll email you when enrollment opens for the next cohort."}
+            </p>
+            <div className="cohort-actions final-actions">
+              <EnrolButton className="btn btn-lg btn-white" icon={Icons.arrowRight} />
+              <Link className="btn btn-lg btn-outline" href="/contact">
+                Talk to us first
+              </Link>
+            </div>
           </div>
+          {story && (
+            <figure className="final-quote">
+              <blockquote>&ldquo;{story.advice}&rdquo;</blockquote>
+              <figcaption>
+                <strong>{story.name}</strong>
+                <small>{story.detail}</small>
+              </figcaption>
+            </figure>
+          )}
         </div>
-        {story && (
-          <figure className="final-quote">
-            <blockquote>&ldquo;{story.advice}&rdquo;</blockquote>
-            <figcaption>
-              <strong>{story.name}</strong>
-              <small>{story.detail}</small>
-            </figcaption>
-          </figure>
-        )}
       </div>
     </section>
   );
