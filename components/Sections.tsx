@@ -230,7 +230,7 @@ export function Instructor() {
             {instructor.bio.length > 0 && (
               <div className="instructor-bio">
                 {instructor.bio.map((para, i) => (
-                  <p key={i} className={i === 0 ? "instructor-intro" : undefined}>
+                  <p key={i}>
                     {para}
                   </p>
                 ))}

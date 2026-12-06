@@ -49,7 +49,7 @@ export const cohortRecordLabel = `${cohort.name} ${cohort.trainingStarts.slice(0
 
 /** Lead instructor card. */
 export const instructor = {
-  name: "Debbie Ibinayo",
+  name: "Coach Debbie",
   role: "Lead Instructor",
   credential: "CRISC",
   experience: "10 years in GRC",

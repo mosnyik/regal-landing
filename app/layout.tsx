@@ -78,7 +78,6 @@ function Footer() {
       <div className="wrap footer-grid">
         <div className="footer-brand">
           <Image src="/brand/logo-on-dark.png" alt="Regal Cyber Academy" width={1128} height={254} />
-          <p>{site.description}</p>
         </div>
         <nav aria-label="Quick links">
           <h2>Quick Links</h2>
