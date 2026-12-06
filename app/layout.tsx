@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { enrolmentStatus, site, webinars } from "@/content/site";
 import { EnrolLink, EnrolProvider } from "@/components/Enroll";
@@ -76,9 +75,6 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
-        <div className="footer-brand">
-          <Image src="/brand/logo-on-dark.png" alt="Regal Cyber Academy" width={1128} height={254} />
-        </div>
         <nav aria-label="Quick links">
           <h2>Quick Links</h2>
           <ul>

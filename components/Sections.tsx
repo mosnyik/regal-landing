@@ -224,7 +224,6 @@ export function Instructor() {
             )}
           </div>
           <div className="instructor-body">
-            <p className="eyebrow">Your lead instructor</p>
             <h2 id="instructor-name">{instructor.name}</h2>
             <p className="muted">{instructor.role}</p>
             {instructor.bio.length > 0 && (
