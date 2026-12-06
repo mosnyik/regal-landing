@@ -119,7 +119,7 @@ export function Problem() {
 /** Section 3: what waiting costs. */
 export function CostOfWaiting() {
   return (
-    <section className="section cost" aria-labelledby="cost-title">
+    <section className="section cost dark" aria-labelledby="cost-title">
       <div className="wrap">
         <div className="section-head">
           <h2 id="cost-title">{costOfWaiting.title}</h2>
