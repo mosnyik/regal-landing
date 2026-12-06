@@ -14,21 +14,21 @@ export default function PrivacyPage() {
           Placeholder: this page outlines how the website handles data. The academy&apos;s final, legally reviewed
           policy should replace this text before launch.
         </p>
-        <h2>What we collect</h2>
+        <h2>What We Collect</h2>
         <ul>
           <li>Enquiries: your name, email address and message.</li>
           <li>Enrollments: your name, email address, phone number, and optionally your work experience and industry.</li>
           <li>Waitlist: your name and email address.</li>
         </ul>
-        <h2>How we use it</h2>
+        <h2>How We Use It</h2>
         <p>
           We use your details only to respond to your inquiry, process your enrollment, or tell you when enrollment
           opens, depending on what you asked for. Payments are processed securely by Stripe; we do
           not store card details.
         </p>
-        <h2>Who can access it</h2>
+        <h2>Who Can Access It</h2>
         <p>Submissions are stored securely and are only accessible to authorized Regal Cyber Academy administrators.</p>
-        <h2>Your choices</h2>
+        <h2>Your Choices</h2>
         <p>
           You can unsubscribe from emails at any time using the link in any email, reply STOP to text messages,
           or ask us to delete your details by emailing{" "}

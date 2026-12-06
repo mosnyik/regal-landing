@@ -70,7 +70,7 @@ export function Hero() {
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <h1 id="hero-title" className="rise">
-            Go from career changer to job&#8209;ready GRC professional in 12 weeks, with no tech background required.
+            Become A Job&#8209;Ready Cybersecurity Professional In 12 Weeks
           </h1>
           <p className="hero-lede rise" style={{ ["--d" as string]: 1 }}>
             Live, instructor-led training with hands-on labs, a portfolio project you can show employers, and resume
@@ -231,6 +231,15 @@ export function Instructor() {
               <li>{instructor.credential}</li>
               <li>{instructor.experience}</li>
             </ul>
+            {instructor.bio.length > 0 && (
+              <div className="instructor-bio">
+                {instructor.bio.map((para, i) => (
+                  <p key={i} className={i === 0 ? "instructor-intro" : undefined}>
+                    {para}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
         </article>
       </div>
@@ -437,7 +446,7 @@ function Tuition() {
 
       <div className="payoff">
         <div>
-          <h4>How quickly could your investment pay off?</h4>
+          <h4>How Quickly Could Your Investment Pay Off?</h4>
           <table>
             <tbody>
               {tuition.payoff.map((p) => (
@@ -519,8 +528,8 @@ export function FinalCta() {
           <div className="final-copy">
             <h2 id="final-title">
               {isOpen
-                ? `The ${cohort.name} starts ${starts}. Seats are limited.`
-                : `Enrollment for the ${cohort.name} is closed.`}
+                ? `The ${cohort.name} Starts ${starts}. Seats Are Limited.`
+                : `Enrollment For The ${cohort.name} Is Closed.`}
             </h2>
             <p className="sub">
               {isOpen

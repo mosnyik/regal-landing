@@ -122,7 +122,7 @@ function EnrolForm({ plan }: { plan: PaymentOption }) {
     return (
       <div className="form-success" role="status">
         <span className="kicker">Details received</span>
-        <h2 id="modal-title">Thank you.</h2>
+        <h2 id="modal-title">Thank You.</h2>
         <p>
           Your details have been received. You will now be taken to the payment page to complete your
           enrollment.
@@ -140,7 +140,7 @@ function EnrolForm({ plan }: { plan: PaymentOption }) {
     <form action={action} noValidate className="form">
       <div className="form-head">
         <span className="kicker">{cohort.name}</span>
-        <h2 id="modal-title">Enroll in Regal Cyber Academy</h2>
+        <h2 id="modal-title">Enroll In Regal Cyber Academy</h2>
         <p className="sub">
           Complete the form below to enroll in the upcoming Regal Cyber Academy GRC cohort. After you submit
           your details, you will be taken to Stripe to pay securely and complete your enrollment.
@@ -210,7 +210,7 @@ function WaitlistForm() {
     return (
       <div className="form-success" role="status">
         <span className="kicker">You&apos;re on the list</span>
-        <h2 id="modal-title">Thank you.</h2>
+        <h2 id="modal-title">Thank You.</h2>
         <p>
           Thank you for joining the Regal Cyber Academy waitlist. We will email you when enrollment opens for
           the next cohort.
@@ -223,7 +223,7 @@ function WaitlistForm() {
     <form action={action} noValidate className="form">
       <div className="form-head">
         <span className="kicker">Enrollment closed</span>
-        <h2 id="modal-title">Join the Waitlist</h2>
+        <h2 id="modal-title">Join The Waitlist</h2>
         <p className="sub">
           Leave your details below and we will email you when enrollment opens for the next Regal Cyber Academy
           cohort.

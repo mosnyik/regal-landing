@@ -12,7 +12,7 @@ export function ContactForm() {
     return (
       <div className="form-success" role="status">
         <span className="kicker">Message sent</span>
-        <h3 className="form-title">Thank you.</h3>
+        <h3 className="form-title">Thank You.</h3>
         <p>
           Thank you for contacting Regal Cyber Academy. A real person on our team will get back to you
           by email.

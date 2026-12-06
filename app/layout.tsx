@@ -5,8 +5,9 @@ import { enrolmentStatus, site, webinars } from "@/content/site";
 import { EnrolLink, EnrolProvider } from "@/components/Enroll";
 import { Header } from "@/components/Header";
 import { WebinarBar } from "@/components/Webinar";
-// One font, self-hosted from the package (no build-time fetch).
-// Inter for both headings (semibold) and body text.
+// Fonts are self-hosted from the packages (no build-time fetch).
+// Headings: Bebas Neue (capitals only, one weight). Everything else: Inter.
+import "@fontsource/bebas-neue/latin-400.css";
 import "@fontsource-variable/inter/wght.css";
 import "./globals.css";
 
@@ -80,7 +81,7 @@ function Footer() {
           <p>{site.description}</p>
         </div>
         <nav aria-label="Quick links">
-          <h2>Quick links</h2>
+          <h2>Quick Links</h2>
           <ul>
             <li><Link href="/">Home</Link></li>
             <li><Link href="/programs#who">Who It&apos;s For</Link></li>

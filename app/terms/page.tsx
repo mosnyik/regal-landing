@@ -9,7 +9,7 @@ export default function TermsPage() {
     <main id="top" className="legal">
       <div className="wrap">
         <p className="kicker">Legal</p>
-        <h1>Terms and Conditions</h1>
+        <h1>Terms And Conditions</h1>
         <p className="notice">
           Placeholder: the academy&apos;s Terms and Conditions (enrollment, payment, attendance and
           conduct) should be added here before launch.

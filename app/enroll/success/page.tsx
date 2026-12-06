@@ -49,7 +49,7 @@ async function Status({ searchParams }: Pick<PageProps<"/enroll/success">, "sear
   if (paid) {
     return (
       <>
-        <h1>You&apos;re enrolled.</h1>
+        <h1>You&apos;re Enrolled.</h1>
         <p className="notice">
           Thank you. Your payment was successful and your place in the {cohort.name} is confirmed.
         </p>
@@ -63,7 +63,7 @@ async function Status({ searchParams }: Pick<PageProps<"/enroll/success">, "sear
 
   return (
     <>
-      <h1>Almost there.</h1>
+      <h1>Almost There.</h1>
       <p className="notice">
         We&apos;re still confirming your payment. This can take a few minutes for some payment methods.
       </p>

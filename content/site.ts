@@ -55,6 +55,13 @@ export const instructor = {
   experience: "10 years in GRC",
   /** Path under /public, e.g. "/brand/debbie.jpg". Leave null to show the placeholder. */
   photo: "/coach-debbie.jpg" as string | null,
+  /** About the instructor. The first paragraph is shown slightly larger, as an intro. */
+  bio: [
+    "I started teaching this program because I kept watching good people learn cybersecurity the hard way: lots of reading, very little doing. Nobody was teaching what the work really looks like day to day, and it showed. They knew the terms but didn't feel ready. I knew there was a better way to learn this, so I built it.",
+    "Throughout my career, I have developed practical industry experience across multiple areas of cybersecurity, gaining insight into the technical, operational and business challenges organizations face in managing security risks and protecting critical information assets.",
+    "Beyond industry practice, I am passionate about cybersecurity education, with a focus on Governance, Risk and Compliance (GRC). As an instructor, I specialize in simplifying complex cybersecurity concepts and translating industry practices into practical, accessible learning experiences.",
+    "My teaching approach emphasizes real-world application, equipping aspiring and established professionals with the foundational knowledge, practical skills and confidence to navigate the cybersecurity landscape and pursue meaningful career opportunities.",
+  ],
 };
 
 /* ------------------------------------------------------------------ */
@@ -92,7 +99,7 @@ export const webinars = {
     {
       id: "breaking-into-grc",
       label: "Free live webinar",
-      title: "Breaking into GRC: Career Paths and Skills",
+      title: "Breaking Into GRC: Career Paths And Skills",
       description:
         "What GRC professionals actually do, the roles available and how to build the skills employers look for.",
       start: "2026-12-12T00:00:00Z",
@@ -123,13 +130,13 @@ export const heroQuote = {
 
 /** "The problem" section, right under the hero. */
 export const problem = {
-  title: "Ready for cybersecurity, but not sure how to get in?",
+  title: "Ready For Cybersecurity, But Not Sure How To Get In?",
   body: "You know cybersecurity is where the opportunity is. But every job posting asks for experience you don't have, the certification path is confusing, and you've spent months on YouTube and online courses without feeling any closer to being hired.",
 };
 
 /** "Cost of waiting" section. */
 export const costOfWaiting = {
-  title: "Every month you wait costs you",
+  title: "Every Month You Wait Costs You",
   items: [
     {
       title: "Financial",
@@ -182,11 +189,11 @@ export const curriculum = {
       body: "Understand how to assess and monitor risks associated with vendors, suppliers and service providers, from initial due diligence to ongoing oversight.",
     },
     {
-      title: "Policy Management and Compliance",
+      title: "Policy Management And Compliance",
       body: "Learn how organisations develop, implement and review policies while meeting regulatory obligations and maintaining internal compliance standards.",
     },
     {
-      title: "AI Governance, Regulations and Frameworks",
+      title: "AI Governance, Regulations And Frameworks",
       body: "Explore responsible AI oversight, key regulatory requirements and recognised frameworks for managing risks associated with the use of artificial intelligence.",
     },
   ],
@@ -198,7 +205,7 @@ export const curriculum = {
  * The Regal column is always ✓, with an optional short note.
  */
 export const comparison = {
-  title: "What makes us different",
+  title: "What Makes Us Different",
   columns: ["Self-study and YouTube", "Pre-recorded courses", "Cert-only path"],
   rows: [
     { label: "Live instructor", others: [false, false, false], regal: "" },
@@ -241,7 +248,7 @@ export const testimonials: Testimonial[] = [
 
 /** Section 7, part 1: what's included. */
 export const walkAway = {
-  title: "What you walk away with",
+  title: "What You Walk Away With",
   items: [
     {
       title: "A practitioner in your corner.",
