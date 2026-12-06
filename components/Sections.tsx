@@ -227,10 +227,6 @@ export function Instructor() {
             <p className="eyebrow">Your lead instructor</p>
             <h2 id="instructor-name">{instructor.name}</h2>
             <p className="muted">{instructor.role}</p>
-            <ul className="tags">
-              <li>{instructor.credential}</li>
-              <li>{instructor.experience}</li>
-            </ul>
             {instructor.bio.length > 0 && (
               <div className="instructor-bio">
                 {instructor.bio.map((para, i) => (
