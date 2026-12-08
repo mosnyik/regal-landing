@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { site } from "@/content/site";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Terms and Conditions | Regal Cyber Academy" };
 
 // TODO: replace with the academy's approved Terms and Conditions before launch.
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { contact } = await getContent();
   return (
     <main id="top" className="legal">
       <div className="wrap">
@@ -17,7 +18,7 @@ export default function TermsPage() {
         <h2>Questions</h2>
         <p>
           For any questions about these terms, email{" "}
-          <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+          <a href={`mailto:${contact.contactEmail}`}>{contact.contactEmail}</a>.
         </p>
       </div>
     </main>

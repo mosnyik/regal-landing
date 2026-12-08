@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/Sections";
 import { WebinarCard } from "@/components/Webinar";
-import { webinars } from "@/content/site";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Events & Webinars | Regal Cyber Academy",
@@ -11,8 +11,9 @@ export const metadata: Metadata = {
 
 const empty = <p className="muted">There are no upcoming events right now. Check back soon.</p>;
 
-export default function WebinarsPage() {
-  const items = webinars.enabled ? webinars.items : [];
+export default async function WebinarsPage() {
+  const { events } = await getContent();
+  const items = events.enabled ? events.items : [];
   return (
     <main id="top">
       <PageHeader eyebrow="Events & Webinars" title="Upcoming Events">

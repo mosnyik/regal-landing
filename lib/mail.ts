@@ -8,13 +8,14 @@ import "server-only";
  * Env:
  *   RESEND_API_KEY   – API key from resend.com
  *   MAIL_FROM        – verified sender, e.g. "Regal Cyber Academy <no-reply@yourdomain.com>"
+ *   MAIL_DRY_RUN=1   – log every email instead of sending it (testing)
  */
 
 type Mail = { to: string; subject: string; text: string; replyTo?: string };
 
 export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<void> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) {
+  if (!key || process.env.MAIL_DRY_RUN === "1") {
     console.info(`[mail:dev] to=${to} subject="${subject}"\n${text}`);
     return;
   }

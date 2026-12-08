@@ -1,19 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { getContent } from "@/lib/content";
+import { getEnrolmentStatus } from "@/lib/settings";
 import {
   audience,
-  cohort,
   comparison,
   costOfWaiting,
   curriculum,
-  enrolmentStatus,
   faqs,
   heroPoints,
   heroQuote,
   instructor,
   problem,
-  testimonials,
   tuition,
   walkAway,
 } from "@/content/site";
@@ -30,9 +29,6 @@ const fmt = (iso: string) =>
   new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(iso),
   );
-
-const isOpen = enrolmentStatus === "open";
-const starts = fmt(cohort.trainingStarts);
 
 const APPROACH = [
   {
@@ -64,7 +60,8 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
   );
 }
 
-export function Hero() {
+export async function Hero() {
+  const { cohort } = await getContent();
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="wrap hero-grid">
@@ -300,8 +297,9 @@ export function Different() {
   );
 }
 
-/** Section 6: learner stories. Hidden until a real (non-placeholder) one is in content/site.ts. */
-export function Testimonials() {
+/** Section 6: learner stories (edited in /regal-academy). Placeholders starting with "[" are hidden. */
+export async function Testimonials() {
+  const { testimonials } = await getContent();
   const stories = testimonials.filter((t) => !t.name.trim().startsWith("["));
   if (stories.length === 0) return null;
   return (
@@ -312,7 +310,7 @@ export function Testimonials() {
         </div>
         <ul className="stories">
           {stories.map((t) => (
-            <li key={t.name} className="story">
+            <li key={t.id} className="story">
               <dl>
                 <div>
                   <dt>Starting point</dt>
@@ -344,7 +342,10 @@ export function Testimonials() {
   );
 }
 
-export function Cohort() {
+export async function Cohort() {
+  const [{ cohort }, status] = await Promise.all([getContent(), getEnrolmentStatus()]);
+  const isOpen = status === "open";
+  const starts = fmt(cohort.trainingStarts);
   return (
     <section className="section cohort" id="enroll" aria-labelledby="cohort-title">
       <div className="wrap">
@@ -514,7 +515,10 @@ export function Contact() {
 }
 
 /** Section 9: final call to action, with one learner's advice when there is a real story. */
-export function FinalCta() {
+export async function FinalCta() {
+  const [{ cohort, testimonials }, status] = await Promise.all([getContent(), getEnrolmentStatus()]);
+  const isOpen = status === "open";
+  const starts = fmt(cohort.trainingStarts);
   const story = testimonials.find((t) => !t.name.trim().startsWith("["));
   return (
     <section className="section final-cta" aria-labelledby="final-title">
@@ -554,7 +558,10 @@ export function FinalCta() {
 }
 
 /** Sticky enroll bar shown on phones. */
-export function ActionBar() {
+export async function ActionBar() {
+  const [{ cohort }, status] = await Promise.all([getContent(), getEnrolmentStatus()]);
+  const isOpen = status === "open";
+  const starts = fmt(cohort.trainingStarts);
   return (
     <div className="actionbar">
       <span>

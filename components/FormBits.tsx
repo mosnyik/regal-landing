@@ -15,8 +15,8 @@ export function SpamGuard() {
       <input ref={ref} type="hidden" name="form_started" defaultValue="" />
       <div className="hp" aria-hidden="true">
         <label>
-          Company website
-          <input type="text" name="company_website" tabIndex={-1} autoComplete="off" />
+          Leave this field blank
+          <input type="text" name="hp_leave_blank" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
     </>

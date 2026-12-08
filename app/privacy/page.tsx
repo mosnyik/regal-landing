@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { site } from "@/content/site";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Privacy Policy | Regal Cyber Academy" };
 
 // TODO: replace with the academy's approved Privacy Policy before launch.
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { contact } = await getContent();
   return (
     <main id="top" className="legal">
       <div className="wrap">
@@ -32,7 +33,7 @@ export default function PrivacyPage() {
         <p>
           You can unsubscribe from emails at any time using the link in any email, reply STOP to text messages,
           or ask us to delete your details by emailing{" "}
-          <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+          <a href={`mailto:${contact.contactEmail}`}>{contact.contactEmail}</a>.
         </p>
       </div>
     </main>

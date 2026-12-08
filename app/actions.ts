@@ -1,10 +1,12 @@
 "use server";
 
 import { headers } from "next/headers";
-import { cohortRecordLabel, enrolmentStatus, site, type PaymentOption } from "@/content/site";
-import { createEnrollmentCheckout, isStripeConfigured } from "@/lib/stripe";
+import { site, type PaymentOption } from "@/content/site";
+import { getContent } from "@/lib/content";
+import { getEnrolmentStatus } from "@/lib/settings";
+import { paymentLinkUrl } from "@/lib/stripe";
 import { checkSpam } from "@/lib/spam";
-import { insert, insertUniqueEmail, update } from "@/lib/store";
+import { findByEmail, insert, insertUniqueEmail, isUniqueViolation, update } from "@/lib/store";
 import { formatFields, sendMail } from "@/lib/mail";
 import { unsubscribeUrl, verifyUnsubscribeToken } from "@/lib/tokens";
 import { type FieldErrors, type FormState, isEmail, isPhone, str } from "@/lib/validation";
@@ -48,13 +50,13 @@ export async function submitEnquiry(_prev: FormState, fd: FormData): Promise<For
   if (!spam.ok) {
     return spam.silent
       ? { status: "success" }
-      : { status: "error", message: "Too many submissions. Please try again later.", values };
+      : { status: "error", message: spam.message, values };
   }
 
   try {
     await insert("inquiries", values);
     await sendMail({
-      to: site.contactEmail,
+      to: (await getContent()).contact.contactEmail,
       replyTo: values.email,
       subject: `Website enquiry from ${values.fullName}`,
       text: formatFields(values),
@@ -71,7 +73,7 @@ export async function submitEnquiry(_prev: FormState, fd: FormData): Promise<For
 /* ------------------------------------------------------------------ */
 
 export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<FormState> {
-  if (enrolmentStatus !== "open") {
+  if ((await getEnrolmentStatus()) !== "open") {
     return {
       status: "error",
       message: "Enrollment for this cohort is closed. Please join the waitlist instead.",
@@ -102,66 +104,65 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
   if (!spam.ok) {
     return spam.silent
       ? { status: "success" }
-      : { status: "error", message: "Too many submissions. Please try again later.", values };
+      : { status: "error", message: spam.message, values };
   }
 
-  if (!isStripeConfigured(plan)) {
-    console.error(
-      `[enrollment] Stripe is not configured for "${plan}" (STRIPE_SECRET_KEY / STRIPE_PRICE_ID / STRIPE_PLAN_PRICE_ID)`,
-    );
-    return {
-      status: "error",
-      message: "Online payment is temporarily unavailable. Please email us to complete your enrollment.",
-      values,
-    };
-  }
+  // Only the student's details are saved here. Payment details (option,
+  // cohort, date, amount) are written by the Stripe webhook once paid.
+  const details = { ...values, email: values.email.toLowerCase(), consent: true };
 
-  let record;
+  let enrollmentId: string;
+  let isNew = false;
   try {
-    // Saved before payment so incomplete enrollments can be followed up.
-    record = await insert("enrollments", {
-      ...values,
-      consent: true,
-      cohort: cohortRecordLabel,
-      paymentPlan: plan,
-      paymentStatus: "pending",
-    });
+    const existing = await findByEmail("enrollments", details.email);
+
+    // Already paid: nothing to pay, send them to the academy.
+    if (existing.some((r) => r.paidAt)) {
+      return { status: "success", outcome: "enrolled", redirectTo: site.learningUrl };
+    }
+
+    const unpaid = existing.find((r) => !r.paidAt);
+    if (unpaid) {
+      // Came back without finishing: reuse their record (refresh details) and continue.
+      await update("enrollments", { id: unpaid.id }, details, { unpaidOnly: true });
+      enrollmentId = unpaid.id;
+    } else {
+      try {
+        enrollmentId = (await insert("enrollments", details)).id;
+        isNew = true;
+      } catch (err) {
+        // A double-submit raced us: the database allows one unpaid record per email.
+        if (!isUniqueViolation(err)) throw err;
+        const again = (await findByEmail("enrollments", details.email)).find((r) => !r.paidAt);
+        if (!again) throw err;
+        enrollmentId = again.id;
+      }
+    }
   } catch (err) {
     console.error("[enrollment]", err);
     return { status: "error", message: GENERIC_ERROR, values };
   }
 
-  try {
-    await sendMail({
-      to: site.enrolmentEmail,
-      replyTo: values.email,
-      subject: `New enrollment: ${values.fullName}`,
-      text: `A new enrollment was submitted (payment pending).\n\nid: ${record.id}\npayment: ${plan === "plan" ? "payment plan" : "pay in full"}\n${formatFields(values)}`,
-    });
-  } catch (mailErr) {
-    // The enrollment is saved; don't block the learner from paying.
-    console.error("[enrollment:mail]", mailErr);
+  if (isNew) {
+    try {
+      await sendMail({
+        to: (await getContent()).contact.enrolmentEmail,
+        replyTo: values.email,
+        subject: `New enrollment form: ${values.fullName}`,
+        text: `A student filled in the enrollment form and is going to payment (not paid yet).\n\nid: ${enrollmentId}\n${formatFields(values)}`,
+      });
+    } catch (mailErr) {
+      // The details are saved; don't block the learner from paying.
+      console.error("[enrollment:mail]", mailErr);
+    }
   }
 
-  try {
-    const session = await createEnrollmentCheckout({
-      enrollmentId: record.id,
-      email: values.email,
-      fullName: values.fullName,
-      cohort: cohortRecordLabel,
-      plan,
-    });
-    await update("enrollments", (r) => r.id === record.id, { stripeSessionId: session.id });
-    return { status: "success", redirectTo: session.url! };
-  } catch (err) {
-    console.error("[enrollment:stripe]", err);
-    return {
-      status: "error",
-      message:
-        "Your details were saved, but we couldn't open the payment page. Please try again, or email us and we'll help you complete your enrollment.",
-      values,
-    };
-  }
+  // Hand off to the Stripe Payment Link for the chosen option.
+  return {
+    status: "success",
+    outcome: isNew ? "pay" : "resume",
+    redirectTo: paymentLinkUrl({ plan, enrollmentId, email: details.email }),
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -169,7 +170,7 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
 /* ------------------------------------------------------------------ */
 
 export async function joinWaitlist(_prev: FormState, fd: FormData): Promise<FormState> {
-  if (enrolmentStatus !== "closed") {
+  if ((await getEnrolmentStatus()) !== "closed") {
     return { status: "error", message: "Enrollment is currently open. Please use the enrollment form." };
   }
 
@@ -187,7 +188,7 @@ export async function joinWaitlist(_prev: FormState, fd: FormData): Promise<Form
   if (!spam.ok) {
     return spam.silent
       ? { status: "success" }
-      : { status: "error", message: "Too many submissions. Please try again later.", values };
+      : { status: "error", message: spam.message, values };
   }
 
   try {
@@ -205,7 +206,7 @@ export async function joinWaitlist(_prev: FormState, fd: FormData): Promise<Form
     }
     try {
       await sendMail({
-        to: site.contactEmail,
+        to: (await getContent()).contact.contactEmail,
         subject: `New waitlist sign-up: ${values.fullName}`,
         text: `${formatFields(values)}\nunsubscribe link: ${unsubscribeUrl(values.email)}`,
       });
@@ -233,7 +234,7 @@ export async function unsubscribe(_prev: FormState, fd: FormData): Promise<FormS
     };
   }
   try {
-    await update("waitlist", (r) => String(r.email).toLowerCase() === email, {
+    await update("waitlist", { email }, {
       subscribed: false,
       unsubscribedAt: new Date().toISOString(),
     });

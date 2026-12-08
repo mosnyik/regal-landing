@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { enrolmentStatus, site, webinars } from "@/content/site";
+import { siteUrl } from "@/lib/site-url";
+import { site } from "@/content/site";
+import { getContent } from "@/lib/content";
+import { getEnrolmentStatus } from "@/lib/settings";
 import { EnrolLink, EnrolProvider } from "@/components/Enroll";
 import { Header } from "@/components/Header";
 import { WebinarBar } from "@/components/Webinar";
@@ -15,18 +18,7 @@ const title = "Regal Cyber Academy | Become Work-Ready in Governance, Risk and C
 const description =
   "Go from career changer to job-ready GRC professional in 12 weeks. Live, instructor-led training with hands-on labs, a portfolio project and resume and interview prep. No tech background required.";
 
-/**
- * Absolute base for share links and preview images. Social sites need a full
- * public URL for the image, so a localhost base means no preview at all.
- * Prefer SITE_URL (the live domain); on Vercel fall back to its production domain.
- */
-function siteUrl() {
-  if (process.env.SITE_URL) return process.env.SITE_URL;
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
-  if (vercel) return `https://${vercel}`;
-  return "http://localhost:3000";
-}
-
+// Social sites need a full public URL for the preview image (see lib/site-url.ts).
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title,
@@ -52,11 +44,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
-const showWebinars = webinars.enabled && webinars.items.length > 0;
-
 const META_PIXEL_ID = "1193461389686457";
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [{ cohort, events, contact }, status] = await Promise.all([getContent(), getEnrolmentStatus()]);
+  const showWebinars = events.enabled && events.items.length > 0;
   return (
     <html lang="en-US">
       <head>
@@ -89,18 +81,18 @@ fbq('track', 'PageView');`}
         <a className="skip" href="#top">
           Skip to content
         </a>
-        <EnrolProvider status={enrolmentStatus}>
-          {showWebinars && <WebinarBar items={webinars.items} />}
+        <EnrolProvider status={status} cohortName={cohort.name}>
+          {showWebinars && <WebinarBar items={events.items} />}
           <Header showWebinars={showWebinars} />
           {children}
-          <Footer />
+          <Footer showWebinars={showWebinars} contactEmail={contact.contactEmail} />
         </EnrolProvider>
       </body>
     </html>
   );
 }
 
-function Footer() {
+function Footer({ showWebinars, contactEmail }: { showWebinars: boolean; contactEmail: string }) {
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
@@ -120,8 +112,8 @@ function Footer() {
         </nav>
         <div>
           <h2>Contact</h2>
-          <a className="footer-mail" href={`mailto:${site.contactEmail}`}>
-            {site.contactEmail}
+          <a className="footer-mail" href={`mailto:${contactEmail}`}>
+            {contactEmail}
           </a>
         </div>
         <nav aria-label="Legal">

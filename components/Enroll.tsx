@@ -12,11 +12,11 @@ import {
   type ReactNode,
 } from "react";
 import { joinWaitlist, submitEnrolment } from "@/app/actions";
-import { cohort, tuition, type EnrolmentStatus, type PaymentOption } from "@/content/site";
+import { tuition, type EnrolmentStatus, type PaymentOption } from "@/content/site";
 import { initialFormState } from "@/lib/validation";
 import { Consent, Field, FormMessage, SpamGuard, SubmitButton } from "./FormBits";
 
-type Ctx = { status: EnrolmentStatus; open: (plan?: PaymentOption) => void };
+type Ctx = { status: EnrolmentStatus; cohortName: string; open: (plan?: PaymentOption) => void };
 const EnrolCtx = createContext<Ctx | null>(null);
 
 export function useEnrol() {
@@ -34,7 +34,15 @@ export function enrolLabel(status: EnrolmentStatus) {
  * both the label and which form opens — when closed, the enrollment form can
  * never be opened.
  */
-export function EnrolProvider({ status, children }: { status: EnrolmentStatus; children: ReactNode }) {
+export function EnrolProvider({
+  status,
+  cohortName,
+  children,
+}: {
+  status: EnrolmentStatus;
+  cohortName: string;
+  children: ReactNode;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Remount the form each time the dialog opens so state resets.
   const [session, setSession] = useState(0);
@@ -49,7 +57,7 @@ export function EnrolProvider({ status, children }: { status: EnrolmentStatus; c
   const close = useCallback(() => dialogRef.current?.close(), []);
 
   return (
-    <EnrolCtx.Provider value={{ status, open }}>
+    <EnrolCtx.Provider value={{ status, cohortName, open }}>
       {children}
       <dialog
         ref={dialogRef}
@@ -110,6 +118,7 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 function EnrolForm({ plan }: { plan: PaymentOption }) {
   const [state, action] = useActionState(submitEnrolment, initialFormState);
+  const { cohortName } = useEnrol();
 
   useEffect(() => {
     if (state.status === "success" && state.redirectTo) {
@@ -119,17 +128,35 @@ function EnrolForm({ plan }: { plan: PaymentOption }) {
   }, [state]);
 
   if (state.status === "success") {
+    const copy =
+      state.outcome === "enrolled"
+        ? {
+            kicker: "Already enrolled",
+            title: "Welcome Back.",
+            body: "Your payment is already complete. Taking you to the Regal Cyber Academy learning platform.",
+            button: "Go to the academy",
+          }
+        : state.outcome === "resume"
+          ? {
+              kicker: "Welcome back",
+              title: "Let’s Finish Your Enrollment.",
+              body: "We still have your details. Taking you back to the payment page so you can complete your enrollment.",
+              button: "Continue to payment",
+            }
+          : {
+              kicker: "Details received",
+              title: "Thank You.",
+              body: "Your details have been received. You will now be taken to the payment page to complete your enrollment.",
+              button: "Continue to payment",
+            };
     return (
       <div className="form-success" role="status">
-        <span className="kicker">Details received</span>
-        <h2 id="modal-title">Thank You.</h2>
-        <p>
-          Your details have been received. You will now be taken to the payment page to complete your
-          enrollment.
-        </p>
+        <span className="kicker">{copy.kicker}</span>
+        <h2 id="modal-title">{copy.title}</h2>
+        <p>{copy.body}</p>
         {state.redirectTo && (
           <a className="btn" href={state.redirectTo}>
-            Continue to payment
+            {copy.button}
           </a>
         )}
       </div>
@@ -139,7 +166,7 @@ function EnrolForm({ plan }: { plan: PaymentOption }) {
   return (
     <form action={action} noValidate className="form">
       <div className="form-head">
-        <span className="kicker">{cohort.name}</span>
+        <span className="kicker">{cohortName}</span>
         <h2 id="modal-title">Enroll In Regal Cyber Academy</h2>
         <p className="sub">
           Complete the form below to enroll in the upcoming Regal Cyber Academy GRC cohort. After you submit

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { cohort, site } from "@/content/site";
+import { site } from "@/content/site";
+import { getContent } from "@/lib/content";
 import { stripe } from "@/lib/stripe";
 
 export const metadata: Metadata = {
@@ -9,16 +10,17 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function SuccessPage({ searchParams }: PageProps<"/enroll/success">) {
+export default async function SuccessPage({ searchParams }: PageProps<"/enroll/success">) {
+  const { cohort, contact } = await getContent();
   return (
     <main id="top" className="legal">
       <div className="wrap">
         <p className="kicker">{cohort.name}</p>
         <Suspense fallback={<p>Confirming your payment…</p>}>
-          <Status searchParams={searchParams} />
+          <Status searchParams={searchParams} cohortName={cohort.name} />
         </Suspense>
         <p>
-          Questions? Email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+          Questions? Email <a href={`mailto:${contact.contactEmail}`}>{contact.contactEmail}</a>.
         </p>
         <p>
           <Link className="btn" href="/">
@@ -30,7 +32,10 @@ export default function SuccessPage({ searchParams }: PageProps<"/enroll/success
   );
 }
 
-async function Status({ searchParams }: Pick<PageProps<"/enroll/success">, "searchParams">) {
+async function Status({
+  searchParams,
+  cohortName,
+}: Pick<PageProps<"/enroll/success">, "searchParams"> & { cohortName: string }) {
   const sp = await searchParams;
   const sessionId = typeof sp.session_id === "string" ? sp.session_id : null;
 
@@ -51,11 +56,16 @@ async function Status({ searchParams }: Pick<PageProps<"/enroll/success">, "sear
       <>
         <h1>You&apos;re Enrolled.</h1>
         <p className="notice">
-          Thank you. Your payment was successful and your place in the {cohort.name} is confirmed.
+          Thank you. Your payment was successful and your place in the {cohortName} is confirmed.
         </p>
         <p>
           A receipt has been sent{email ? ` to ${email}` : ""}. We will email you before training starts with
           your class schedule and everything you need to get started.
+        </p>
+        <p>
+          <a className="btn" href={site.learningUrl}>
+            Go to the academy
+          </a>
         </p>
       </>
     );

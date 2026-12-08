@@ -7,6 +7,8 @@ export type FormState = {
   /** Echo of submitted values so fields keep their content after an error. */
   values?: Record<string, string>;
   redirectTo?: string;
+  /** Enrollment only: new student, returning unpaid student, or already paid. */
+  outcome?: "pay" | "resume" | "enrolled";
 };
 
 export const initialFormState: FormState = { status: "idle" };

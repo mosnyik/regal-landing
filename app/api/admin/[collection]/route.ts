@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { type Collection, readAll, remove } from "@/lib/store";
+import { toCsv } from "@/lib/csv";
 import { isAdmin, unsubscribeUrl } from "@/lib/tokens";
 
 /**
@@ -16,17 +17,6 @@ const COLLECTIONS: Collection[] = ["inquiries", "enrollments", "waitlist"];
 
 function parse(c: string): Collection | null {
   return (COLLECTIONS as string[]).includes(c) ? (c as Collection) : null;
-}
-
-function toCsv(rows: Record<string, unknown>[]) {
-  const cols = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
-  const esc = (v: unknown) => {
-    let s = v === undefined || v === null ? "" : String(v);
-    // Neutralize spreadsheet formula injection.
-    if (/^[=+\-@]/.test(s)) s = `'${s}`;
-    return `"${s.replace(/"/g, '""')}"`;
-  };
-  return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\r\n");
 }
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/admin/[collection]">) {
@@ -64,9 +54,6 @@ export async function DELETE(req: NextRequest, ctx: RouteContext<"/api/admin/[co
   const id = req.nextUrl.searchParams.get("id");
   if (!email && !id) return new Response("Provide ?email= or ?id=", { status: 400 });
 
-  const removed = await remove(
-    c,
-    (r) => (id ? r.id === id : String(r.email).toLowerCase() === email),
-  );
+  const removed = await remove(c, id ? { id } : { email: email! });
   return Response.json({ removed });
 }

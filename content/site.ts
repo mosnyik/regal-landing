@@ -11,12 +11,9 @@
 
 export type EnrolmentStatus = "open" | "closed";
 
-/**
- * Site-wide enrolment switch. Controls every enrol button (header, hero,
- * cohort card, final CTA, footer). Can be overridden per deployment with the
- * ENROLMENT_STATUS env var ("open" | "closed") without a code change.
- */
-export const enrolmentStatus: EnrolmentStatus = process.env.ENROLMENT_STATUS === "closed" ? "closed" : "open";
+// The live open/closed switch is the `enrolment_status` row in the Supabase
+// `settings` table (managed from /regal-academy), read with
+// getEnrolmentStatus() from lib/settings.ts. It controls every enrol button.
 
 export const site = {
   name: "Regal Cyber Academy",
@@ -26,6 +23,8 @@ export const site = {
   contactEmail: "admin@regalcyberacademy.com",
   // TODO: confirm the enrolment notification email
   enrolmentEmail: "admin@regalcyberacademy.com",
+  /** Where students who have already paid are sent. */
+  learningUrl: "https://learning.regalcyberacademy.com",
   /** Cohort times are shown in this time zone. */
   timeZone: "America/New_York",
   // Payment: Stripe Checkout — configured with env vars, see lib/stripe.ts.
@@ -291,8 +290,8 @@ export const walkAway = {
 
 /**
  * Section 7, part 2: tuition (USD). These numbers are for display only — what
- * people are actually charged comes from the Stripe prices (STRIPE_PRICE_ID,
- * STRIPE_PLAN_PRICE_ID) and the webinar promotion code. Keep them in sync.
+ * people are actually charged comes from the Stripe Payment Links
+ * (lib/stripe.ts) and the webinar promotion code. Keep them in sync.
  */
 export const tuition = {
   full: 5500,

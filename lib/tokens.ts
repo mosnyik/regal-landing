@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { siteUrl } from "@/lib/site-url";
 
 /** Signed, non-guessable unsubscribe tokens for waitlist emails. */
 
@@ -22,9 +23,8 @@ export function verifyUnsubscribeToken(email: string, token: string) {
 }
 
 export function unsubscribeUrl(email: string) {
-  const base = process.env.SITE_URL ?? "http://localhost:3000";
   const q = new URLSearchParams({ email: email.toLowerCase(), token: unsubscribeToken(email) });
-  return `${base}/unsubscribe?${q}`;
+  return `${siteUrl()}/unsubscribe?${q}`;
 }
 
 /** Constant-time admin token check for the admin API. */

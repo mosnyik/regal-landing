@@ -3,15 +3,12 @@ import Stripe from "stripe";
 import type { PaymentOption } from "@/content/site";
 
 /**
- * Stripe Checkout for enrollment payments.
+ * Enrollment payments go through Stripe Payment Links (below). The API client
+ * is only used to verify webhooks and to confirm payment on the success page.
  *
  * Env:
- *   STRIPE_SECRET_KEY      – sk_live_… / sk_test_…
- *   STRIPE_PLAN_PRICE_ID   – price_… for ONE payment-plan instalment (e.g. $3,000, USD). The
- *                            card is saved so the second instalment can be charged at week 6.
- *   STRIPE_PRICE_ID        – price_… for the cohort tuition (create it in the Stripe Dashboard, USD)
+ *   STRIPE_SECRET_KEY      – sk_live_… / sk_test_… (success page check)
  *   STRIPE_WEBHOOK_SECRET  – whsec_… from the webhook endpoint pointing at /api/stripe/webhook
- *   SITE_URL               – e.g. https://regalcyberacademy.com (used for success/cancel URLs)
  */
 
 let client: Stripe | null = null;
@@ -23,45 +20,40 @@ export function stripe(): Stripe {
   return client;
 }
 
-function priceId(plan: PaymentOption) {
-  return plan === "plan" ? process.env.STRIPE_PLAN_PRICE_ID : process.env.STRIPE_PRICE_ID;
+/**
+ * Stripe Payment Links (created in the Stripe Dashboard). Enrollment sends the
+ * learner here after their details are saved. Keep in sync with `tuition` in
+ * content/site.ts.
+ */
+const PAYMENT_LINKS: Record<PaymentOption, string> = {
+  full: "https://buy.stripe.com/9B6cN69C62Kv5nMazXaVa00", // $5,500, pay in full
+  plan: "https://buy.stripe.com/bJe00k3dI4SDbMa7nLaVa01", // $3,000, payment-plan instalment 1
+};
+
+/**
+ * Payment Link URL for one enrollment. `client_reference_id` ("<enrollment id>_<option>")
+ * ties the Stripe payment back to the saved student and says which option they
+ * chose; nothing about the payment is stored until the webhook confirms it.
+ * The email is prefilled so the learner doesn't type it twice.
+ */
+export function paymentLinkUrl(opts: { plan: PaymentOption; enrollmentId: string; email: string }) {
+  const url = new URL(PAYMENT_LINKS[opts.plan]);
+  url.searchParams.set("client_reference_id", paymentReference(opts.enrollmentId, opts.plan));
+  url.searchParams.set("prefilled_email", opts.email);
+  return url.toString();
 }
 
-export function isStripeConfigured(plan: PaymentOption = "full") {
-  return Boolean(process.env.STRIPE_SECRET_KEY && priceId(plan));
+export function paymentReference(enrollmentId: string, plan: PaymentOption) {
+  return `${enrollmentId}_${plan}`;
 }
 
-function siteUrl() {
-  return (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-}
+const REFERENCE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:_(full|plan))?$/i;
 
-export async function createEnrollmentCheckout(opts: {
-  enrollmentId: string;
-  email: string;
-  fullName: string;
-  cohort: string;
-  plan: PaymentOption;
-}) {
-  const isPlan = opts.plan === "plan";
-  const metadata = { enrollmentId: opts.enrollmentId, cohort: opts.cohort, paymentPlan: opts.plan };
-  const session = await stripe().checkout.sessions.create({
-    mode: "payment",
-    line_items: [{ price: priceId(opts.plan)!, quantity: 1 }],
-    customer_email: opts.email,
-    client_reference_id: opts.enrollmentId,
-    metadata: { ...metadata, fullName: opts.fullName },
-    // Payment plan: keep a Customer and save the card so instalment 2 can be
-    // charged from the Stripe Dashboard at week 6.
-    ...(isPlan && { customer_creation: "always" as const }),
-    payment_intent_data: {
-      description: `Regal Cyber Academy: ${opts.cohort}${isPlan ? " (payment plan, instalment 1)" : ""}`,
-      metadata,
-      ...(isPlan && { setup_future_usage: "off_session" as const }),
-    },
-    allow_promotion_codes: true,
-    success_url: `${siteUrl()}/enroll/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${siteUrl()}/?payment=cancelled#enroll`,
-  });
-  if (!session.url) throw new Error("Stripe did not return a Checkout URL");
-  return session;
+/**
+ * Reads a client_reference_id back. Anyone can open a Payment Link with any
+ * reference, so anything malformed is ignored (null).
+ */
+export function parsePaymentReference(ref: string | null | undefined) {
+  const m = ref ? REFERENCE.exec(ref) : null;
+  return m ? { enrollmentId: m[1].toLowerCase(), plan: (m[2] as PaymentOption | undefined) ?? null } : null;
 }
