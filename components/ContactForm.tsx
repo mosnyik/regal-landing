@@ -40,6 +40,16 @@ export function ContactForm() {
           autoComplete="email"
         />
       </div>
+      <Field id="ct-exp" name="experience" label="Work Experience, if any" state={state}>
+        {(p) => <textarea {...p} rows={3} placeholder="e.g. 3 years in IT support, internal audit…" />}
+      </Field>
+      <Field
+        id="ct-industry"
+        name="industry"
+        label="Current or Previous Professional Industry"
+        state={state}
+        autoComplete="organization-title"
+      />
       <Field id="ct-message" name="message" label="Message" state={state} required>
         {(p) => <textarea {...p} rows={5} />}
       </Field>

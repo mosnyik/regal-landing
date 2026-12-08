@@ -64,6 +64,10 @@ alter table public.enrollments add column if not exists password_hash text;
 alter table public.enrollments add column if not exists must_change_password boolean not null default false;
 alter table public.enrollments add column if not exists login_sent_at timestamptz;
 
+-- Work experience and industry are asked on the Contact Us form.
+alter table public.inquiries add column if not exists experience text;
+alter table public.inquiries add column if not exists industry text;
+
 -- Idempotency:
 -- a Stripe payment (checkout session) can be recorded only once…
 create unique index if not exists enrollments_stripe_session_uidx

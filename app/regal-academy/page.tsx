@@ -241,7 +241,6 @@ function EnrollmentTable({ rows, paid, empty }: { rows: StoredRecord[]; paid: bo
             <th>Form filled</th>
             <th>Name</th>
             <th>Email</th>
-            <th>Phone</th>
             {paid && (
               <>
                 <th>Paid</th>
@@ -250,8 +249,6 @@ function EnrollmentTable({ rows, paid, empty }: { rows: StoredRecord[]; paid: bo
                 <th>Cohort</th>
               </>
             )}
-            <th>Experience</th>
-            <th>Industry</th>
           </tr>
         </thead>
         <tbody>
@@ -262,7 +259,6 @@ function EnrollmentTable({ rows, paid, empty }: { rows: StoredRecord[]; paid: bo
               <td>
                 <a href={`mailto:${text(r.email)}`}>{text(r.email)}</a>
               </td>
-              <td>{text(r.phone)}</td>
               {paid && (
                 <>
                   <td>{date(r.paidAt)}</td>
@@ -271,8 +267,6 @@ function EnrollmentTable({ rows, paid, empty }: { rows: StoredRecord[]; paid: bo
                   <td>{text(r.cohort)}</td>
                 </>
               )}
-              <td className="wrap-text">{text(r.experience)}</td>
-              <td>{text(r.industry)}</td>
             </tr>
           ))}
         </tbody>

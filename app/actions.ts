@@ -9,7 +9,7 @@ import { checkSpam } from "@/lib/spam";
 import { findByEmail, insert, insertUniqueEmail, isUniqueViolation, update } from "@/lib/store";
 import { formatFields, sendMail } from "@/lib/mail";
 import { unsubscribeUrl, verifyUnsubscribeToken } from "@/lib/tokens";
-import { type FieldErrors, type FormState, isEmail, isPhone, str } from "@/lib/validation";
+import { type FieldErrors, type FormState, isEmail, str } from "@/lib/validation";
 
 async function clientIp() {
   const h = await headers();
@@ -36,6 +36,8 @@ export async function submitEnquiry(_prev: FormState, fd: FormData): Promise<For
   const values = {
     fullName: str(fd, "fullName", 120),
     email: str(fd, "email", 254),
+    experience: str(fd, "experience", 1000),
+    industry: str(fd, "industry", 160),
     message: str(fd, "message", 5000),
   };
 
@@ -83,9 +85,6 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
   const values = {
     fullName: str(fd, "fullName", 120),
     email: str(fd, "email", 254),
-    phone: str(fd, "phone", 30),
-    experience: str(fd, "experience", 1000),
-    industry: str(fd, "industry", 160),
   };
   const consent = fd.get("consent") === "on";
   const plan: PaymentOption = fd.get("plan") === "plan" ? "plan" : "full";
@@ -94,9 +93,6 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
   if (!values.fullName) errors.fullName = "Please enter your full name.";
   if (!values.email) errors.email = "Please enter your email address.";
   else if (!isEmail(values.email)) errors.email = "Please enter a valid email address.";
-  if (!values.phone) errors.phone = "Please enter your phone number.";
-  else if (!isPhone(values.phone))
-    errors.phone = "Please enter a valid phone number, e.g. (555) 555-0123.";
   if (!consent) errors.consent = "Please check the consent box to continue.";
   if (Object.keys(errors).length) return invalid(errors, values);
 

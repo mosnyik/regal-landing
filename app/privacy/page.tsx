@@ -17,8 +17,8 @@ export default async function PrivacyPage() {
         </p>
         <h2>What We Collect</h2>
         <ul>
-          <li>Enquiries: your name, email address and message.</li>
-          <li>Enrollments: your name, email address, phone number, and optionally your work experience and industry.</li>
+          <li>Enquiries: your name, email address, message, and optionally your work experience and industry.</li>
+          <li>Enrollments: your name and email address.</li>
           <li>Waitlist: your name and email address.</li>
         </ul>
         <h2>How We Use It</h2>
@@ -31,7 +31,7 @@ export default async function PrivacyPage() {
         <p>Submissions are stored securely and are only accessible to authorized Regal Cyber Academy administrators.</p>
         <h2>Your Choices</h2>
         <p>
-          You can unsubscribe from emails at any time using the link in any email, reply STOP to text messages,
+          You can unsubscribe from emails at any time using the link in any email,
           or ask us to delete your details by emailing{" "}
           <a href={`mailto:${contact.contactEmail}`}>{contact.contactEmail}</a>.
         </p>

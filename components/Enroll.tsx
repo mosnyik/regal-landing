@@ -181,43 +181,20 @@ function EnrolForm({ plan }: { plan: PaymentOption }) {
       <FormMessage state={state} />
       <input type="hidden" name="plan" value={plan} />
       <Field id="en-name" name="fullName" label="Full Name" state={state} required autoComplete="name" />
-      <div className="field-row">
-        <Field
-          id="en-email"
-          name="email"
-          label="Email Address"
-          type="email"
-          inputMode="email"
-          state={state}
-          required
-          autoComplete="email"
-        />
-        <Field
-          id="en-phone"
-          name="phone"
-          label="Phone Number"
-          type="tel"
-          inputMode="tel"
-          state={state}
-          required
-          autoComplete="tel"
-          hint="e.g. (555) 555-0123"
-        />
-      </div>
-      <Field id="en-exp" name="experience" label="Work Experience, if any" state={state}>
-        {(p) => <textarea {...p} rows={3} placeholder="e.g. 3 years in IT support, internal audit…" />}
-      </Field>
       <Field
-        id="en-industry"
-        name="industry"
-        label="Current or Previous Professional Industry"
+        id="en-email"
+        name="email"
+        label="Email Address"
+        type="email"
+        inputMode="email"
         state={state}
-        autoComplete="organization-title"
+        required
+        autoComplete="email"
       />
       <Consent id="en-consent" state={state}>
-        By checking this box, I consent to Regal Cyber Academy contacting me by email and text message about
-        the program, including enrollment, class schedules, updates and reminders. I understand that I can
-        opt out at any time by following the unsubscribe link in emails or by replying STOP to text messages.
+        By checking this box, I consent to Regal Cyber Academy contacting me by email about the program,
+        including enrollment, class schedules, updates and reminders. I understand that I can opt out at any
+        time by following the unsubscribe link in our emails.
         I have read the{" "}
         <Link href="/privacy" target="_blank">
           Privacy Policy
