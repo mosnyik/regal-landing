@@ -7,7 +7,8 @@ import { getEnrolmentStatus } from "@/lib/settings";
 import { paymentLinkUrl } from "@/lib/stripe";
 import { checkSpam } from "@/lib/spam";
 import { findByEmail, insert, insertUniqueEmail, isUniqueViolation, update } from "@/lib/store";
-import { formatFields, sendMail } from "@/lib/mail";
+import { fieldRows, renderEmail } from "@/lib/email-template";
+import { sendMail } from "@/lib/mail";
 import { unsubscribeUrl, verifyUnsubscribeToken } from "@/lib/tokens";
 import { type FieldErrors, type FormState, isEmail, str } from "@/lib/validation";
 
@@ -60,8 +61,15 @@ export async function submitEnquiry(_prev: FormState, fd: FormData): Promise<For
     await sendMail({
       to: (await getContent()).contact.contactEmail,
       replyTo: values.email,
-      subject: `Website enquiry from ${values.fullName}`,
-      text: formatFields(values),
+      ...renderEmail({
+        subject: `Website enquiry from ${values.fullName}`,
+        preheader: values.message.slice(0, 120),
+        title: "New message from the website",
+        blocks: [
+          { type: "details", rows: fieldRows(values) },
+          { type: "small", text: "Reply to this email to answer them directly." },
+        ],
+      }),
     });
     return { status: "success" };
   } catch (err) {
@@ -144,8 +152,15 @@ export async function submitEnrolment(_prev: FormState, fd: FormData): Promise<F
       await sendMail({
         to: (await getContent()).contact.enrolmentEmail,
         replyTo: values.email,
-        subject: `New enrollment form: ${values.fullName}`,
-        text: `A student filled in the enrollment form and is going to payment (not paid yet).\n\nid: ${enrollmentId}\n${formatFields(values)}`,
+        ...renderEmail({
+          subject: `New enrollment form: ${values.fullName}`,
+          title: "New enrollment form",
+          blocks: [
+            { type: "p", text: "A student filled in the enrollment form and is going to payment. They have not paid yet." },
+            { type: "details", rows: [...fieldRows(values), ["Record id", enrollmentId]] },
+            { type: "small", text: "You'll get another email when Stripe confirms the payment." },
+          ],
+        }),
       });
     } catch (mailErr) {
       // The details are saved; don't block the learner from paying.
@@ -203,8 +218,14 @@ export async function joinWaitlist(_prev: FormState, fd: FormData): Promise<Form
     try {
       await sendMail({
         to: (await getContent()).contact.contactEmail,
-        subject: `New waitlist sign-up: ${values.fullName}`,
-        text: `${formatFields(values)}\nunsubscribe link: ${unsubscribeUrl(values.email)}`,
+        ...renderEmail({
+          subject: `New waitlist sign-up: ${values.fullName}`,
+          title: "New waitlist sign-up",
+          blocks: [
+            { type: "details", rows: fieldRows(values) },
+            { type: "small", text: `Their unsubscribe link: ${unsubscribeUrl(values.email)}` },
+          ],
+        }),
       });
     } catch (mailErr) {
       console.error("[waitlist:mail]", mailErr);

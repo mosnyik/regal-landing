@@ -5,7 +5,8 @@ import { ENROLMENT_STATUS_KEY } from "@/lib/settings";
 import { getSetting, readAll, type StoredRecord } from "@/lib/store";
 import Link from "next/link";
 import { connection } from "next/server";
-import { adminSignIn, adminSignOut, setEnrolmentStatus } from "./actions";
+import { LOGIN_EMAIL_MAX_ATTEMPTS } from "@/lib/login-email";
+import { adminSignIn, adminSignOut, resendLoginEmail, setEnrolmentStatus } from "./actions";
 import { ContentPanel } from "./content-panel";
 
 export const metadata: Metadata = {
@@ -111,6 +112,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/regal-academy">, "search
       {(sp.saved === "open" || sp.saved === "closed") && (
         <p className="notice">Saved. Enrollment is now {sp.saved} across the site.</p>
       )}
+      {typeof sp.login === "string" && LOGIN_NOTICE[sp.login] && <p className="notice">{LOGIN_NOTICE[sp.login]}</p>}
       {(sp.error === "save" || loadError) && (
         <p className="notice">Could not reach the database. Check the Supabase settings and try again.</p>
       )}
@@ -207,6 +209,33 @@ function AdminHeader({ active }: { active: "students" | "content" }) {
   );
 }
 
+const LOGIN_NOTICE: Record<string, string> = {
+  sent: "Login email sent. The student received a new temporary password.",
+  failed: `The login email failed again after ${LOGIN_EMAIL_MAX_ATTEMPTS} attempts. Check the email settings (Resend) and try again.`,
+  "not-allowed": "That student's login email has already been sent or is still being retried.",
+  db: "Could not reach the database. Try again.",
+};
+
+/** Sent, being retried, or failed after every attempt (then: Resend button). */
+function LoginEmailStatus({ r }: { r: StoredRecord }) {
+  if (r.loginSentAt) return <>Sent {date(r.loginSentAt)}</>;
+  const failures = Number(r.loginEmailAttempts ?? 0);
+  if (failures < LOGIN_EMAIL_MAX_ATTEMPTS) {
+    return <>{failures ? `Retrying (${failures} of ${LOGIN_EMAIL_MAX_ATTEMPTS} failed)` : "Not sent"}</>;
+  }
+  return (
+    <form action={resendLoginEmail}>
+      <span className="admin-hint" title={text(r.loginEmailError)}>
+        Failed {failures} times
+      </span>
+      <input type="hidden" name="id" value={r.id} />
+      <button className="btn btn-outline btn-sm" type="submit">
+        Resend login email
+      </button>
+    </form>
+  );
+}
+
 function Stat({ n, label }: { n: number; label: string }) {
   return (
     <div className="admin-stat">
@@ -247,6 +276,7 @@ function EnrollmentTable({ rows, paid, empty }: { rows: StoredRecord[]; paid: bo
                 <th>Payment</th>
                 <th>Amount</th>
                 <th>Cohort</th>
+                <th>Login email</th>
               </>
             )}
           </tr>
@@ -265,6 +295,9 @@ function EnrollmentTable({ rows, paid, empty }: { rows: StoredRecord[]; paid: bo
                   <td>{STATUS_LABEL[String(r.paymentStatus)] ?? text(r.paymentStatus)}</td>
                   <td>{r.amountPaid ? `$${Number(r.amountPaid).toLocaleString("en-US")}` : "—"}</td>
                   <td>{text(r.cohort)}</td>
+                  <td>
+                    <LoginEmailStatus r={r} />
+                  </td>
                 </>
               )}
             </tr>

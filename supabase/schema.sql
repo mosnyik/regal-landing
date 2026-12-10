@@ -63,6 +63,9 @@ alter table public.enrollments add column if not exists username text;
 alter table public.enrollments add column if not exists password_hash text;
 alter table public.enrollments add column if not exists must_change_password boolean not null default false;
 alter table public.enrollments add column if not exists login_sent_at timestamptz;
+-- Login email retries: failed tries are counted; after 3 the admin can resend.
+alter table public.enrollments add column if not exists login_email_attempts integer not null default 0;
+alter table public.enrollments add column if not exists login_email_error text;
 
 -- Work experience and industry are asked on the Contact Us form.
 alter table public.inquiries add column if not exists experience text;

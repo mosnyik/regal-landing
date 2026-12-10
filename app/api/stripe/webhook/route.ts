@@ -1,8 +1,11 @@
 import type Stripe from "stripe";
-import { site, tuition, type PaymentOption } from "@/content/site";
-import { getContent, type Cohort } from "@/lib/content";
+import { tuition, type PaymentOption } from "@/content/site";
+import { getContent } from "@/lib/content";
+import { renderEmail } from "@/lib/email-template";
+import { LOGIN_EMAIL_MAX_ATTEMPTS, sendLoginEmail } from "@/lib/login-email";
 import { generatePassword, hashPassword } from "@/lib/password";
 import { sendMail } from "@/lib/mail";
+import { siteUrl } from "@/lib/site-url";
 import { findByEmail, getById, insert, isUniqueViolation, update } from "@/lib/store";
 import { parsePaymentReference, stripe } from "@/lib/stripe";
 
@@ -119,97 +122,87 @@ async function recordPayment(session: Stripe.Checkout.Session) {
     throw err;
   }
 
-  // Student: confirmation + login details.
-  let loginSent = false;
-  if (studentEmail) {
-    try {
-      await sendMail({
+  // Student: confirmation + login details (up to 3 tries; failures are counted
+  // on the record and unlock "Resend login email" in /regal-academy).
+  const loginSent = studentEmail
+    ? await sendLoginEmail({
+        enrollmentId,
         to: studentEmail,
         replyTo: contact.contactEmail,
-        ...studentWelcomeEmail({ cohort, contactEmail: contact.contactEmail, name, plan, username: studentEmail, password, amount: payment.amountPaid }),
-      });
-      loginSent = true;
-      await update("enrollments", { id: enrollmentId }, { loginSentAt: new Date().toISOString() });
-    } catch (err) {
-      console.error("[stripe:webhook] student mail", err);
-    }
-  }
+        cohort,
+        contactEmail: contact.contactEmail,
+        name,
+        plan,
+        username: studentEmail,
+        password,
+        amount: payment.amountPaid,
+      })
+    : false;
 
   // Staff notification.
   try {
     await sendMail({
       to: contact.enrolmentEmail,
-      subject: `${plan === "plan" ? "Payment plan, instalment 1 received" : "Payment received"}: ${name ?? email}`,
-      text: `${
-        plan === "plan"
-          ? "Instalment 1 of 2 paid (payment plan). Charge instalment 2 at week 6."
-          : "Tuition paid in full."
-      }\nName: ${name ?? "—"}\nEmail: ${studentEmail || "—"}\nCohort: ${cohortRecordLabel}\nAmount: ${
-        payment.amountPaid ?? "—"
-      } ${session.currency?.toUpperCase() ?? ""}\nStripe session: ${session.id}\n\n${
-        loginSent
-          ? "Academy login details were emailed to the student."
-          : "WARNING: the academy login email to the student FAILED. Reset their password and send it manually."
-      }`,
+      ...renderEmail({
+        subject: `${plan === "plan" ? "Payment plan, instalment 1 received" : "Payment received"}: ${name ?? email}`,
+        title: plan === "plan" ? "Instalment 1 received" : "Payment received",
+        blocks: [
+          {
+            type: "p",
+            text:
+              plan === "plan"
+                ? `Instalment 1 of ${tuition.planPayments} paid (payment plan). Charge instalment 2 at week 6.`
+                : "Tuition paid in full.",
+          },
+          {
+            type: "details",
+            rows: [
+              ["Name", name],
+              ["Email", studentEmail],
+              ["Cohort", cohortRecordLabel],
+              ["Amount", `${payment.amountPaid ?? "—"} ${session.currency?.toUpperCase() ?? ""}`],
+              ["Stripe session", session.id],
+            ],
+          },
+          ...(loginSent
+            ? [{ type: "small" as const, text: "Academy login details were emailed to the student." }]
+            : [
+                {
+                  type: "notice" as const,
+                  text: `The academy login email to the student FAILED after ${LOGIN_EMAIL_MAX_ATTEMPTS} attempts. Use "Resend login email" next to the student in the admin.`,
+                },
+                { type: "button" as const, href: `${siteUrl()}/regal-academy`, label: "Open the admin" },
+              ]),
+        ],
+      }),
     });
   } catch (err) {
     console.error("[stripe:webhook] mail", err);
   }
 }
 
-function studentWelcomeEmail(o: {
-  cohort: Cohort;
-  contactEmail: string;
-  name?: string;
-  plan: PaymentOption;
-  username: string;
-  password: string;
-  amount?: string;
-}) {
-  const { cohort } = o;
-  const first = o.name?.trim().split(/\s+/)[0];
-  const starts = new Date(`${cohort.trainingStarts}T12:00:00Z`).toLocaleDateString("en-US", {
-    dateStyle: "long",
-    timeZone: "UTC",
-  });
-  const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
-  const amount = usd(Number(o.amount ?? (o.plan === "plan" ? tuition.planInstallment : tuition.full)));
-  const paid =
-    o.plan === "plan"
-      ? `Payment received: ${amount} (payment plan, instalment 1 of ${tuition.planPayments}). Your second payment is taken at week 6.`
-      : `Payment received: ${amount} (paid in full).`;
-  return {
-    subject: `You're enrolled: ${cohort.name}, your academy login`,
-    text: `Hi ${first ?? "there"},
-
-Welcome to Regal Cyber Academy. Your place in the ${cohort.name} is confirmed.
-
-${paid}
-Training starts: ${starts} (${cohort.duration}, ${cohort.format.toLowerCase()})
-
-YOUR ACADEMY LOGIN
-Website:  ${site.learningUrl}
-Username: ${o.username}
-Temporary password: ${o.password}
-
-You will be asked to choose a new password the first time you log in.
-Keep this email private and delete it once you've changed your password.
-
-Stripe sends your payment receipt separately. Questions? Just reply to this email or write to ${o.contactEmail}.
-
-See you in class,
-Regal Cyber Academy`,
-  };
-}
-
 async function alertDuplicate(session: Stripe.Checkout.Session, email: unknown, staffEmail: string) {
   try {
     await sendMail({
       to: staffEmail,
-      subject: `Check for a duplicate payment: ${String(email)}`,
-      text: `This student had already paid, and Stripe reports another completed payment.\nIt was NOT recorded again. Check it in Stripe and refund it if it is a duplicate.\n\nAmount: ${
-        money(session.amount_total) ?? "—"
-      } ${session.currency?.toUpperCase() ?? ""}\nStripe session: ${session.id}`,
+      ...renderEmail({
+        subject: `Check for a duplicate payment: ${String(email)}`,
+        title: "Possible duplicate payment",
+        blocks: [
+          {
+            type: "notice",
+            text: "This student had already paid, and Stripe reports another completed payment. It was NOT recorded again. Check it in Stripe and refund it if it is a duplicate.",
+          },
+          {
+            type: "details",
+            rows: [
+              ["Student", String(email)],
+              ["Amount", `${money(session.amount_total) ?? "—"} ${session.currency?.toUpperCase() ?? ""}`],
+              ["Stripe session", session.id],
+            ],
+          },
+        ],
+      }),
     });
   } catch (err) {
     console.error("[stripe:webhook] mail", err);

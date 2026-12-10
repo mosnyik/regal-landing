@@ -11,9 +11,10 @@ import "server-only";
  *   MAIL_DRY_RUN=1   – log every email instead of sending it (testing)
  */
 
-type Mail = { to: string; subject: string; text: string; replyTo?: string };
+type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string };
 
-export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<void> {
+/** Send an email; pass a renderEmail() result to get the branded HTML + text versions. */
+export async function sendMail({ to, subject, text, html, replyTo }: Mail): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   if (!key || process.env.MAIL_DRY_RUN === "1") {
     console.info(`[mail:dev] to=${to} subject="${subject}"\n${text}`);
@@ -28,6 +29,7 @@ export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<vo
       to: [to],
       subject,
       text,
+      ...(html ? { html } : {}),
       ...(replyTo ? { reply_to: replyTo } : {}),
     }),
   });
@@ -35,10 +37,4 @@ export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<vo
   if (!res.ok) {
     throw new Error(`Mail send failed: ${res.status} ${await res.text()}`);
   }
-}
-
-export function formatFields(fields: Record<string, string | boolean | undefined>) {
-  return Object.entries(fields)
-    .map(([k, v]) => `${k}: ${v === undefined || v === "" ? "—" : String(v)}`)
-    .join("\n");
 }

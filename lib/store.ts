@@ -108,11 +108,12 @@ export async function update(
   c: Collection,
   by: { id: string } | { email: string },
   patch: Data,
-  opts: { unpaidOnly?: boolean } = {},
+  opts: { unpaidOnly?: boolean; loginNotSentOnly?: boolean } = {},
 ): Promise<number> {
   let q = db().from(c).update(toRow(patch));
   q = "id" in by ? q.eq("id", by.id) : q.eq("email", by.email.toLowerCase());
   if (opts.unpaidOnly) q = q.is("paid_at", null);
+  if (opts.loginNotSentOnly) q = q.is("login_sent_at", null);
   const { data, error } = await q.select("id");
   if (error) throw error;
   return data.length;
