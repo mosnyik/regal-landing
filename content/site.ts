@@ -101,9 +101,11 @@ export const webinars = {
       title: "Breaking Into GRC: Career Paths And Skills",
       description:
         "What GRC professionals actually do, the roles available and how to build the skills employers look for.",
-      start: "2026-12-12T00:00:00Z",
-      timeLabel: "7:00 PM – 8:30 PM ET",
-      registrationUrl: "/webinars",
+      // Wed Dec 16, 2026, 8:00 PM ET (EST = UTC-5); 60 minutes.
+      start: "2026-12-17T01:00:00Z",
+      end: "2026-12-17T02:00:00Z",
+      timeLabel: "8:00 PM – 9:00 PM ET",
+      registrationUrl: "https://webinar.regalcyberacademy.com/free-webinar",
     },
   ] as Webinar[],
 };
