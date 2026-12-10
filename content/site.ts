@@ -93,12 +93,11 @@ export type Webinar = {
  */
 export const webinars = {
   enabled: process.env.WEBINARS === "off" ? false : true,
-  // TODO: SAMPLE webinar — replace title, date, time and registration link with the real one.
   items: [
     {
       id: "breaking-into-grc",
       label: "Free live webinar",
-      title: "Breaking Into GRC: Career Paths And Skills",
+      title: "Start Your Cybersecurity Career",
       description:
         "What GRC professionals actually do, the roles available and how to build the skills employers look for.",
       // Wed Dec 16, 2026, 8:00 PM ET (EST = UTC-5); 60 minutes.
