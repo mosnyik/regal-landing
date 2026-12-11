@@ -100,9 +100,9 @@ export const webinars = {
       title: "Start Your Cybersecurity Career",
       description:
         "What GRC professionals actually do, the roles available and how to build the skills employers look for.",
-      // Wed Dec 16, 2026, 8:00 PM ET (EST = UTC-5); 60 minutes.
-      start: "2026-12-17T01:00:00Z",
-      end: "2026-12-17T02:00:00Z",
+      // Thu Dec 17, 2026, 8:00 PM ET (EST = UTC-5); 60 minutes.
+      start: "2026-12-18T01:00:00Z",
+      end: "2026-12-18T02:00:00Z",
       timeLabel: "8:00 PM – 9:00 PM ET",
       registrationUrl: "https://webinar.regalcyberacademy.com/free-webinar",
     },
