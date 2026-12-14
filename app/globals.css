@@ -421,6 +421,13 @@ svg { flex: none; }
 .legal ul { list-style: disc; padding-left: 1.3rem; }
 .legal .meta { font-size: 0.92rem; }
 .legal .notice { display: grid; gap: 0.7rem; }
+.legal-list { width: 100%; margin-top: 1rem; }
+.legal .legal-list summary h2 { margin: 0; font: inherit; color: inherit; }
+.legal-body { display: grid; gap: 1rem; padding: 0 3.5rem 1.8rem 0; }
+.legal-body h3 { margin-top: 0.4rem; }
+.legal-list details p { padding: 0; animation: none; }
+.legal-list details[open] .legal-body { animation: rise 0.5s var(--ease); }
+@media (max-width: 640px) { .legal-body { padding-right: 0; } }
 .notice { padding: 1rem 1.2rem; background: var(--white); border: 1px solid var(--line); border-left: 2px solid var(--teal); border-radius: var(--radius-sm); color: var(--ink) !important; }
 
 /* ------------------------------------------------------------- Footer */
