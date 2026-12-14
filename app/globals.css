@@ -417,7 +417,10 @@ svg { flex: none; }
 .legal h2 { font-size: clamp(1.6rem, 3vw, 2rem); margin-top: 1.4rem; }
 .legal p, .legal li { color: var(--muted); }
 .legal a:not(.btn) { color: var(--teal-deep); }
+.legal h3 { font-size: clamp(1.15rem, 2vw, 1.3rem); margin-top: 0.6rem; }
 .legal ul { list-style: disc; padding-left: 1.3rem; }
+.legal .meta { font-size: 0.92rem; }
+.legal .notice { display: grid; gap: 0.7rem; }
 .notice { padding: 1rem 1.2rem; background: var(--white); border: 1px solid var(--line); border-left: 2px solid var(--teal); border-radius: var(--radius-sm); color: var(--ink) !important; }
 
 /* ------------------------------------------------------------- Footer */
