@@ -111,27 +111,24 @@ export default async function PrivacyPage() {
           </LegalSection>
           <LegalSection title="4. Text messages (SMS)">
             <p>
-              A mobile phone number is required to register for our webinars. When you provide it, you agree to receive
-              text messages about the webinar you registered for, such as your registration confirmation, session
-              reminders, and replay links.
+              When you register for a webinar and provide your mobile number, you agree to receive text messages from
+              Regal Cyber Academy about that webinar, such as your registration confirmation, session reminders, and
+              replay links. We do not send promotional or marketing text messages.
             </p>
+            <ul>
+              <li>Message frequency varies.</li>
+              <li>Message and data rates may apply.</li>
+              <li>Reply STOP at any time to opt out. You will receive one final message confirming your opt-out.</li>
+              <li>
+                Reply HELP for help, or email <a href="mailto:admin@regalcyberacademy.com">admin@regalcyberacademy.com</a>.
+              </li>
+              <li>Carriers are not liable for delayed or undelivered messages.</li>
+            </ul>
             <p>
-              <strong>We do not send promotional or marketing text messages.</strong> Information about our programs,
-              cohorts, and offers is sent by email only.
-            </p>
-            <p>Message frequency varies. Message and data rates may apply, depending on your mobile carrier and plan.</p>
-            <p>
-              To opt out, reply <strong>STOP</strong> to any message. You will receive one final message confirming your
-              opt-out, and after that you will receive no more texts unless you register again. For help, reply{" "}
-              <strong>HELP</strong> or email {email}.
-            </p>
-            <p>Carriers are not liable for delayed or undelivered messages.</p>
-            <p>
-              <strong>Your mobile information is not shared.</strong> We will not sell, rent, or share your mobile phone
-              number or your text-message opt-in data and consent with any third parties or affiliates for their
-              marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared
-              with any third parties. This does not apply to the service providers that help us send messages on our
-              behalf, such as our SMS platform. Those providers may use your number only to deliver our messages.
+              We do not sell or share your mobile number or text-message consent with third parties for their marketing
+              purposes. See our Privacy Policy at{" "}
+              <a href="https://www.regalcyberacademy.com/privacy">www.regalcyberacademy.com/privacy</a> for details on
+              how we handle your information.
             </p>
           </LegalSection>
           <LegalSection title="5. Email communications">
