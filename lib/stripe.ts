@@ -1,10 +1,10 @@
 import "server-only";
 import Stripe from "stripe";
-import type { PaymentOption } from "@/content/site";
+import { tuition, type PaymentOption } from "@/content/site";
 
 /**
  * Enrollment payments go through Stripe Payment Links (below). The API client
- * is only used to verify webhooks and to confirm payment on the success page.
+ * verifies payments and limits website subscriptions to two billing periods.
  *
  * Env:
  *   STRIPE_SECRET_KEY      – sk_live_… / sk_test_… (success page check)
@@ -56,4 +56,157 @@ const REFERENCE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 export function parsePaymentReference(ref: string | null | undefined) {
   const m = ref ? REFERENCE.exec(ref) : null;
   return m ? { enrollmentId: m[1].toLowerCase(), plan: (m[2] as PaymentOption | undefined) ?? null } : null;
+}
+
+export type TuitionPayment = {
+  source: "website" | "systeme_io";
+  event: string;
+  at: string;
+  cents: number;
+  currency: string;
+  installment: 1 | 2;
+  failed: boolean;
+  email: string;
+  name?: string | null;
+  phone?: string | null;
+  enrollmentId?: string;
+  session?: string;
+  invoice?: string;
+  subscription?: string;
+  intent?: string;
+};
+
+const idOf = (v?: string | { id: string } | null) => typeof v === "string" ? v : v?.id;
+const SIX_WEEKS = 42 * 86400;
+
+// Optional overrides let a sandbox use its own Payment Links. Never trust
+// client_reference_id, email or a matching amount as proof of the product.
+async function websiteLink(session: Stripe.Checkout.Session, plan: PaymentOption) {
+  if (!session.payment_link) return false;
+  const link = typeof session.payment_link === "string"
+    ? await stripe().paymentLinks.retrieve(session.payment_link) : session.payment_link;
+  const expected = plan === "full" ? process.env.STRIPE_WEBSITE_FULL_LINK : process.env.STRIPE_WEBSITE_PLAN_LINK;
+  return link.url === (expected || PAYMENT_LINKS[plan]);
+}
+
+// A direct Systeme.io PaymentIntent may have no Stripe Price. Only accept
+// an exact, server-side metadata identifier confirmed on the account.
+function systemeTag(metadata: Stripe.Metadata | null | undefined, plan: PaymentOption) {
+  const key = process.env.STRIPE_SYSTEME_METADATA_KEY;
+  const expected = plan === "full" ? process.env.STRIPE_SYSTEME_FULL_VALUE : process.env.STRIPE_SYSTEME_PLAN_VALUE;
+  return !!key && !!expected && metadata?.[key] === expected;
+}
+
+async function capWebsitePlan(sub: Stripe.Subscription) {
+  if (sub.status === "canceled" || sub.status === "incomplete_expired") return;
+  const item = sub.items.data[0];
+  const recurring = item?.price.recurring;
+  if (sub.items.data.length !== 1 || item.quantity !== 1 || item.price.currency !== "usd" ||
+      item.price.unit_amount !== tuition.planInstallment * 100 || sub.trial_end || sub.schedule ||
+      sub.collection_method !== "charge_automatically" ||
+      !((recurring?.interval === "week" && recurring.interval_count === 6) ||
+        (recurring?.interval === "day" && recurring.interval_count === 42))) {
+    throw new Error("Unexpected website subscription terms: " + sub.id);
+  }
+  // Anchor to signup, never to delivery time or the current renewal.
+  const cutoff = sub.billing_cycle_anchor + 2 * SIX_WEEKS;
+  if (sub.cancel_at === cutoff) return;
+  if (sub.cancel_at || sub.cancel_at_period_end || cutoff <= Date.now() / 1000) {
+    throw new Error("Review existing cancellation or overdue subscription: " + sub.id);
+  }
+  const updated = await stripe().subscriptions.update(sub.id,
+    { cancel_at: cutoff, proration_behavior: "none" },
+    { idempotencyKey: "regal-two-payments-" + sub.id + "-" + cutoff });
+  if (updated.cancel_at !== cutoff) throw new Error("Cancellation not confirmed: " + sub.id);
+}
+
+export async function tuitionPayment(event: Stripe.Event): Promise<TuitionPayment | null> {
+  const base = { event: event.id, at: new Date(event.created * 1000).toISOString(), failed: false };
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    const s = event.data.object;
+    if (s.mode === "subscription") {
+      const sub = idOf(s.subscription);
+      if (sub && await websiteLink(s, "plan")) await capWebsitePlan(await stripe().subscriptions.retrieve(sub));
+      return null; // Only invoices credit subscriptions, including installment one.
+    }
+    if (s.mode !== "payment" || s.payment_status !== "paid" || s.currency !== "usd") return null;
+    const intent = idOf(s.payment_intent);
+    const website = await websiteLink(s, "full");
+    if (!website) {
+      if (s.amount_total !== 450000) return null;
+      const price = process.env.STRIPE_SYSTEME_FULL_PRICE_ID;
+      if (!systemeTag(s.metadata, "full") && !(price && (await stripe().checkout.sessions
+        .listLineItems(s.id)).data.some(line => line.price?.id === price))) return null;
+    }
+    if (!intent || s.amount_total !== (website ? tuition.full * 100 : 450000)) {
+      throw new Error("Unexpected full tuition checkout: " + s.id);
+    }
+    return { ...base, source: website ? "website" : "systeme_io", session: s.id, intent,
+      cents: s.amount_total, currency: s.currency, installment: 1,
+      enrollmentId: website ? parsePaymentReference(s.client_reference_id)?.enrollmentId : undefined,
+      email: s.customer_details?.email || s.customer_email || "", name: s.customer_details?.name,
+      phone: s.customer_details?.phone };
+  }
+
+  if (event.type === "payment_intent.succeeded") {
+    const pi = event.data.object;
+    if (pi.currency !== "usd" || pi.amount_received !== 450000) return null;
+    if (!systemeTag(pi.metadata, "full")) {
+      console.warn("[stripe:webhook] Unmatched $4500 intent; check Systeme.io identifiers", pi.id);
+      return null;
+    }
+    const charge = typeof pi.latest_charge === "string"
+      ? await stripe().charges.retrieve(pi.latest_charge) : pi.latest_charge;
+    const details = charge?.billing_details;
+    const customer = pi.customer && (typeof pi.customer === "string"
+      ? await stripe().customers.retrieve(pi.customer) : pi.customer);
+    const contact = customer && !customer.deleted ? customer : null;
+    return { ...base, source: "systeme_io", intent: pi.id, cents: pi.amount_received,
+      currency: pi.currency, installment: 1, email: contact?.email || pi.receipt_email || details?.email || "",
+      name: contact?.name || details?.name, phone: contact?.phone || details?.phone };
+  }
+
+  if (event.type !== "invoice.payment_succeeded" && event.type !== "invoice.payment_failed") return null;
+  const failed = event.type === "invoice.payment_failed";
+  const snapshot = event.data.object;
+  if (snapshot.currency !== "usd" || ![300000, 240000].includes(snapshot.amount_due)) return null;
+  // Read through the SDK so older endpoint snapshot formats also work.
+  const invoice = await stripe().invoices.retrieve(snapshot.id);
+  const subscription = idOf(invoice.parent?.subscription_details?.subscription);
+  if (!subscription || (failed && invoice.status === "paid") || (!failed && invoice.status !== "paid")) return null;
+  const first = invoice.billing_reason === "subscription_create";
+  if (!first && invoice.billing_reason !== "subscription_cycle") return null;
+  const cents = failed ? invoice.amount_due : invoice.amount_paid;
+  if (cents !== snapshot.amount_due || invoice.lines.data.length !== 1 || invoice.lines.has_more) return null;
+  const line = invoice.lines.data[0];
+  const sub = await stripe().subscriptions.retrieve(subscription);
+  let session: Stripe.Checkout.Session | undefined;
+  const website = cents === tuition.planInstallment * 100;
+  if (website) {
+    session = (await stripe().checkout.sessions.list({ subscription, limit: 1 })).data[0];
+    if (!session) {
+      // The initial invoice may arrive before the Checkout Session is visible.
+      if (first && !failed && event.created > Date.now() / 1000 - 300) {
+        throw new Error("Waiting for checkout session: " + subscription);
+      }
+      return null;
+    }
+    if (!(await websiteLink(session, "plan"))) return null;
+    await capWebsitePlan(sub);
+  } else {
+    const price = process.env.STRIPE_SYSTEME_PLAN_PRICE_ID;
+    const knownPrice = price && idOf(line.pricing?.price_details?.price) === price;
+    if (!knownPrice && !systemeTag(sub.metadata, "plan") && !systemeTag(invoice.metadata, "plan")) {
+      console.warn("[stripe:webhook] Unmatched $2400 invoice; check Systeme.io identifiers", invoice.id);
+      return null;
+    }
+  }
+  const paid = invoice.payments?.data.find(payment => payment.status === "paid");
+  return { ...base, failed, source: website ? "website" : "systeme_io", subscription,
+    invoice: invoice.id, session: session?.id, intent: paid?.payment.payment_intent ? idOf(paid.payment.payment_intent) : undefined,
+    enrollmentId: parsePaymentReference(session?.client_reference_id)?.enrollmentId,
+    cents, currency: invoice.currency, installment: first ? 1 : 2,
+    email: session?.customer_details?.email || invoice.customer_email || "",
+    name: session?.customer_details?.name || invoice.customer_name,
+    phone: session?.customer_details?.phone || invoice.customer_phone };
 }

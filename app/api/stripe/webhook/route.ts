@@ -6,19 +6,11 @@ import { LOGIN_EMAIL_MAX_ATTEMPTS, sendLoginEmail } from "@/lib/login-email";
 import { generatePassword, hashPassword } from "@/lib/password";
 import { sendMail } from "@/lib/mail";
 import { siteUrl } from "@/lib/site-url";
-import { findByEmail, getById, insert, isUniqueViolation, update } from "@/lib/store";
-import { parsePaymentReference, stripe } from "@/lib/stripe";
+import { applyRegalPayment } from "@/lib/store";
+import { stripe, tuitionPayment } from "@/lib/stripe";
 
-/**
- * Stripe webhook: records a confirmed payment on the student's enrollment.
- * In the Stripe Dashboard, add an endpoint for https://www.regalcyberacademy.com/api/stripe/webhook
- * listening to: checkout.session.completed, checkout.session.async_payment_succeeded.
- *
- * Idempotent: Stripe retries deliveries and can send events twice. A payment is
- * applied only to an enrollment that has none yet (one atomic update), and a
- * Stripe session can be stored only once (unique index), so a repeat delivery
- * changes nothing and sends no second email.
- */
+// Snapshot events: checkout.session.completed, checkout.session.async_payment_succeeded,
+// payment_intent.succeeded, invoice.payment_succeeded and invoice.payment_failed.
 export async function POST(req: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const signature = req.headers.get("stripe-signature");
@@ -27,100 +19,39 @@ export async function POST(req: Request) {
   let event: Stripe.Event;
   try {
     event = await stripe().webhooks.constructEventAsync(await req.text(), signature, secret);
-  } catch (err) {
-    console.error("[stripe:webhook] signature verification failed", err);
+  } catch {
     return new Response("Invalid signature", { status: 400 });
   }
 
   try {
-    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-      const session = event.data.object;
-      if (session.payment_status === "paid") await recordPayment(session); // async methods settle later
-    }
+    const payment = await tuitionPayment(event);
+    if (payment) await recordPayment(payment);
   } catch (err) {
-    console.error("[stripe:webhook] handler error", err);
-    return new Response("Handler error", { status: 500 }); // Stripe will retry
+    console.error("[stripe:webhook]", event.id, err);
+    return new Response("Handler error", { status: 500 });
   }
-
   return Response.json({ received: true });
 }
 
-const money = (cents: number | null) => (cents != null ? (cents / 100).toFixed(2) : undefined);
-
-/** The option paid for: from our reference, else from the price before discounts. */
-function optionPaid(session: Stripe.Checkout.Session, fromRef: PaymentOption | null): PaymentOption {
-  if (fromRef) return fromRef;
-  return (session.amount_subtotal ?? 0) >= tuition.full * 100 ? "full" : "plan";
-}
-
-async function recordPayment(session: Stripe.Checkout.Session) {
-  const ref = parsePaymentReference(session.client_reference_id);
-  const plan = optionPaid(session, ref?.plan ?? null);
-  const email = (session.customer_details?.email ?? session.customer_email ?? "").toLowerCase();
+async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuitionPayment>>>) {
   const { cohort, cohortRecordLabel, contact } = await getContent();
-
-  // Everything about the payment is written now, and only now.
-  const payment = {
-    paymentPlan: plan,
-    paymentStatus: plan === "plan" ? "instalment-1-paid" : "paid",
-    cohort: cohortRecordLabel,
-    paidAt: new Date().toISOString(),
-    stripeSessionId: session.id,
-    amountPaid: money(session.amount_total),
-    currency: session.currency ?? undefined,
-  };
-
-  // Which student? Our reference first; else (link used directly) their unpaid form by email.
-  let enrollmentId = ref?.enrollmentId ?? null;
-  if (!enrollmentId && email) {
-    enrollmentId = (await findByEmail("enrollments", email)).find((r) => !r.paidAt)?.id ?? null;
+  const password = !payment.failed && payment.installment === 1 ? generatePassword() : "";
+  const studentEmail = payment.email.trim().toLowerCase();
+  const amount = (payment.cents / 100).toFixed(2);
+  const reference = payment.invoice ?? payment.intent;
+  const result = await applyRegalPayment({
+    ...payment, email: studentEmail, cohort: cohortRecordLabel,
+    passwordHash: password ? hashPassword(password) : undefined,
+  });
+  if (result.action === "duplicate") {
+    await alertDuplicate(reference, studentEmail, amount, contact.enrolmentEmail);
   }
+  if (result.action !== "registered") return;
 
-  // Academy login, saved in the same write as the payment so it is created
-  // exactly once. Only the hash is stored; the password is emailed below.
-  const password = generatePassword();
-  const login = { passwordHash: hashPassword(password), mustChangePassword: true };
+  const plan: PaymentOption = payment.subscription ? "plan" : "full";
+  const enrollmentId = result.id;
+  const name = result.name || undefined;
 
-  let name: string | undefined;
-  let studentEmail = email;
-  try {
-    if (enrollmentId) {
-      // The username is the email the student enrolled with.
-      const before = await getById("enrollments", enrollmentId);
-      if (before?.email) studentEmail = String(before.email);
-      const changed = await update(
-        "enrollments",
-        { id: enrollmentId },
-        { ...payment, ...login, username: studentEmail },
-        { unpaidOnly: true },
-      );
-      if (!changed) {
-        // Already paid. Same session = a retry: nothing to do. Another session = paid twice.
-        const record = await getById("enrollments", enrollmentId);
-        if (record && record.stripeSessionId !== session.id) {
-          await alertDuplicate(session, record.email ?? email, contact.enrolmentEmail);
-        }
-        return;
-      }
-      name = before?.fullName ? String(before.fullName) : undefined;
-    } else {
-      // Paid without filling in the form: create the student from Stripe's details.
-      name = session.customer_details?.name ?? undefined;
-      enrollmentId = (
-        await insert("enrollments", {
-          fullName: name ?? email,
-          email,
-          phone: session.customer_details?.phone ?? undefined,
-          ...payment,
-          ...login,
-          username: email,
-        })
-      ).id;
-    }
-  } catch (err) {
-    if (isUniqueViolation(err)) return; // this session was already recorded
-    throw err;
-  }
 
   // Student: confirmation + login details (up to 3 tries; failures are counted
   // on the record and unlock "Resend login email" in /regal-academy).
@@ -135,7 +66,7 @@ async function recordPayment(session: Stripe.Checkout.Session) {
         plan,
         username: studentEmail,
         password,
-        amount: payment.amountPaid,
+        amount,
       })
     : false;
 
@@ -144,14 +75,14 @@ async function recordPayment(session: Stripe.Checkout.Session) {
     await sendMail({
       to: contact.enrolmentEmail,
       ...renderEmail({
-        subject: `${plan === "plan" ? "Payment plan, instalment 1 received" : "Payment received"}: ${name ?? email}`,
+        subject: `${plan === "plan" ? "Payment plan, instalment 1 received" : "Payment received"}: ${name ?? studentEmail}`,
         title: plan === "plan" ? "Instalment 1 received" : "Payment received",
         blocks: [
           {
             type: "p",
             text:
               plan === "plan"
-                ? `Instalment 1 of ${tuition.planPayments} paid (payment plan). Charge instalment 2 at week 6.`
+                ? `Instalment 1 of ${tuition.planPayments} paid (payment plan). The second payment is scheduled automatically.`
                 : "Tuition paid in full.",
           },
           {
@@ -160,8 +91,8 @@ async function recordPayment(session: Stripe.Checkout.Session) {
               ["Name", name],
               ["Email", studentEmail],
               ["Cohort", cohortRecordLabel],
-              ["Amount", `${payment.amountPaid ?? "—"} ${session.currency?.toUpperCase() ?? ""}`],
-              ["Stripe session", session.id],
+              ["Amount", `${amount} USD`],
+              ["Stripe reference", reference],
             ],
           },
           ...(loginSent
@@ -181,7 +112,7 @@ async function recordPayment(session: Stripe.Checkout.Session) {
   }
 }
 
-async function alertDuplicate(session: Stripe.Checkout.Session, email: unknown, staffEmail: string) {
+async function alertDuplicate(reference: string | undefined, email: string, amount: string, staffEmail: string) {
   try {
     await sendMail({
       to: staffEmail,
@@ -197,8 +128,8 @@ async function alertDuplicate(session: Stripe.Checkout.Session, email: unknown, 
             type: "details",
             rows: [
               ["Student", String(email)],
-              ["Amount", `${money(session.amount_total) ?? "—"} ${session.currency?.toUpperCase() ?? ""}`],
-              ["Stripe session", session.id],
+              ["Amount", `${amount} USD`],
+              ["Stripe reference", reference],
             ],
           },
         ],

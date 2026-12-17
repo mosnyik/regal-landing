@@ -147,3 +147,14 @@ export async function remove(c: Collection, by: { id: string } | { email: string
   if (error) throw error;
   return data.length;
 }
+
+/** Keep payment history, enrollment totals and first login in one transaction. */
+export async function applyRegalPayment(payment: Data) {
+  const { data, error } = await db().rpc("apply_regal_payment", { p: payment });
+  if (error) throw error;
+  return data as {
+    action: "registered" | "completed" | "failed" | "ignored" | "duplicate";
+    id: string;
+    name: string | null;
+  };
+}
