@@ -97,6 +97,19 @@ function systemeTag(metadata: Stripe.Metadata | null | undefined, plan: PaymentO
   return !!key && !!expected && metadata?.[key] === expected;
 }
 
+// Systeme.io can send an untagged PaymentIntent with the offer in its description.
+function systemeFullOffer(pi: Stripe.PaymentIntent): boolean {
+  const application = process.env.STRIPE_SYSTEME_APPLICATION_ID?.trim();
+  if (!application || idOf(pi.application) !== application) return false;
+
+  const offerId = /^Payment for offer #([0-9]+)(?=\s|$)/i.exec(pi.description ?? "")?.[1];
+  if (!offerId) return false;
+
+  return (process.env.STRIPE_SYSTEME_FULL_OFFER_IDS ?? "")
+    .split(",")
+    .some(id => id.trim() === offerId);
+}
+
 async function capWebsitePlan(sub: Stripe.Subscription) {
   if (sub.status === "canceled" || sub.status === "incomplete_expired") return;
   const item = sub.items.data[0];
@@ -151,7 +164,7 @@ export async function tuitionPayment(event: Stripe.Event): Promise<TuitionPaymen
   if (event.type === "payment_intent.succeeded") {
     const pi = event.data.object;
     if (pi.currency !== "usd" || pi.amount_received !== 450000) return null;
-    if (!systemeTag(pi.metadata, "full")) {
+    if (!systemeTag(pi.metadata, "full") && !systemeFullOffer(pi)) {
       console.warn("[stripe:webhook] Unmatched $4500 intent; check Systeme.io identifiers", pi.id);
       return null;
     }
