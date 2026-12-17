@@ -15,8 +15,7 @@ import { ENROLMENT_STATUS_KEY, ENROLMENT_STATUS_TAG } from "@/lib/settings";
 import { type PaymentOption } from "@/content/site";
 import { getContent } from "@/lib/content";
 import { LOGIN_EMAIL_MAX_ATTEMPTS, sendLoginEmail } from "@/lib/login-email";
-import { generatePassword, hashPassword } from "@/lib/password";
-import { getById, setSetting, update } from "@/lib/store";
+import { getById, setSetting } from "@/lib/store";
 
 export async function adminSignIn(fd: FormData) {
   const password = String(fd.get("password") ?? "");
@@ -69,18 +68,10 @@ export async function resendLoginEmail(fd: FormData) {
     if (!record?.paidAt || record.loginSentAt || failures < LOGIN_EMAIL_MAX_ATTEMPTS || !record.email) {
       outcome = "not-allowed";
     } else {
-      const password = generatePassword();
-      // Only while the login is still unsent: a double click can't send two passwords.
-      const claimed = await update(
-        "enrollments",
-        { id },
-        { passwordHash: hashPassword(password), mustChangePassword: true },
-        { loginNotSentOnly: true },
-      );
-      if (!claimed) {
+      const { cohort, contact, cohortRecordLabel } = await getContent();
+      if (record.cohort !== cohortRecordLabel) {
         outcome = "not-allowed";
       } else {
-        const { cohort, contact } = await getContent();
         const email = String(record.email);
         const plan: PaymentOption = record.paymentPlan === "plan" ? "plan" : "full";
         const sent = await sendLoginEmail(
@@ -93,12 +84,15 @@ export async function resendLoginEmail(fd: FormData) {
             name: record.fullName ? String(record.fullName) : undefined,
             plan,
             username: record.username ? String(record.username) : email,
-            password,
+            cohortLabel: cohortRecordLabel,
+            paidAt: String(record.paidAt),
+            scheduled: record.secondPaymentOn ? String(record.secondPaymentOn) : null,
+            balance: record.balanceDue == null ? undefined : Number(record.balanceDue),
             amount: record.amountPaid != null ? String(record.amountPaid) : undefined,
           },
           failures,
         );
-        outcome = sent ? "sent" : "failed";
+        outcome = sent === "held" ? "not-allowed" : sent;
       }
     }
   } catch (err) {

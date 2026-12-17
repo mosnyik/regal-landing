@@ -2,11 +2,10 @@ import type Stripe from "stripe";
 import { tuition, type PaymentOption } from "@/content/site";
 import { getContent } from "@/lib/content";
 import { renderEmail } from "@/lib/email-template";
-import { LOGIN_EMAIL_MAX_ATTEMPTS, sendLoginEmail } from "@/lib/login-email";
+import { sendLoginEmail } from "@/lib/login-email";
 import { generatePassword, hashPassword } from "@/lib/password";
 import { sendMail } from "@/lib/mail";
-import { siteUrl } from "@/lib/site-url";
-import { applyRegalPayment } from "@/lib/store";
+import { applyRegalPayment, update } from "@/lib/store";
 import { stripe, tuitionPayment } from "@/lib/stripe";
 
 // Snapshot events: checkout.session.completed, checkout.session.async_payment_succeeded,
@@ -52,10 +51,22 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
   const enrollmentId = result.id;
   const name = result.name || undefined;
 
-
-  // Student: confirmation + login details (up to 3 tries; failures are counted
-  // on the record and unlock "Resend login email" in /regal-academy).
-  const loginSent = studentEmail
+  // Keep the invoice period end for a later cohort release, even while mail is off.
+  let scheduled: string | undefined;
+  if (payment.subscription && payment.invoice) {
+    try {
+      const invoice = await stripe().invoices.retrieve(payment.invoice);
+      const end = invoice.lines.data[0]?.period.end;
+      if (end) {
+        const day = new Date(end * 1000);
+        scheduled = day.toLocaleDateString("sv-SE", { timeZone: "America/New_York" });
+        await update("enrollments", { id: enrollmentId }, { secondPaymentOn: scheduled });
+      }
+    } catch {
+      console.warn("[stripe:webhook] Using six-week payment date fallback", enrollmentId);
+    }
+  }
+  const loginStatus = studentEmail
     ? await sendLoginEmail({
         enrollmentId,
         to: studentEmail,
@@ -65,10 +76,12 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
         name,
         plan,
         username: studentEmail,
-        password,
+        cohortLabel: cohortRecordLabel,
+        paidAt: payment.at,
+        scheduled,
         amount,
       })
-    : false;
+    : "held";
 
   // Staff notification.
   try {
@@ -95,15 +108,12 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
               ["Stripe reference", reference],
             ],
           },
-          ...(loginSent
-            ? [{ type: "small" as const, text: "Academy login details were emailed to the student." }]
-            : [
-                {
-                  type: "notice" as const,
-                  text: `The academy login email to the student FAILED after ${LOGIN_EMAIL_MAX_ATTEMPTS} attempts. Use "Resend login email" next to the student in the admin.`,
-                },
-                { type: "button" as const, href: `${siteUrl()}/regal-academy`, label: "Open the admin" },
-              ]),
+          {
+            type: "small",
+            text: loginStatus === "sent" ? "The email provider accepted the student login email."
+              : loginStatus === "failed" ? "Login email failed. Retry in Academy Admin → Students."
+              : "Check welcome email status in Academy Admin → Students.",
+          },
         ],
       }),
     });

@@ -1,21 +1,13 @@
 import "server-only";
+import { createClient } from "@supabase/supabase-js";
 import { site, tuition, type PaymentOption } from "@/content/site";
 import type { Cohort } from "@/lib/content";
 import { renderEmail } from "@/lib/email-template";
 import { sendMail } from "@/lib/mail";
-import { update } from "@/lib/store";
-
-/**
- * The student's welcome + academy login email.
- *
- * Sent with retries: up to LOGIN_EMAIL_MAX_ATTEMPTS tries, pausing between
- * them. Every failed try is counted on the enrollment (login_email_attempts),
- * and once all of them have failed, /regal-academy shows a "Resend login
- * email" button for that student.
- */
+import { generatePassword, hashPassword } from "@/lib/password";
 
 export const LOGIN_EMAIL_MAX_ATTEMPTS = 3;
-const PAUSES_MS = [500, 1500]; // before try 2 and try 3
+const PAUSES_MS = [500, 1500];
 
 export type LoginEmail = {
   enrollmentId: string;
@@ -26,56 +18,62 @@ export type LoginEmail = {
   name?: string;
   plan: PaymentOption;
   username: string;
-  password: string;
+  cohortLabel: string;
+  paidAt: string;
+  scheduled?: string | null;
+  balance?: number;
   amount?: string;
 };
 
-/** Tries to send the login email up to 3 times. Returns true once one is sent. */
-export async function sendLoginEmail(o: LoginEmail, previousFailures = 0): Promise<boolean> {
-  let failures = previousFailures;
-  let lastError = "";
-
-  for (let attempt = 1; attempt <= LOGIN_EMAIL_MAX_ATTEMPTS; attempt++) {
-    try {
-      await sendMail({ to: o.to, replyTo: o.replyTo, ...welcomeEmail(o) });
-    } catch (err) {
-      failures++;
-      lastError = err instanceof Error ? err.message : String(err);
-      console.error(`[login-email] attempt ${attempt} of ${LOGIN_EMAIL_MAX_ATTEMPTS} failed`, err);
-      await recordFailure(o.enrollmentId, failures, lastError);
-      const pause = PAUSES_MS[attempt - 1];
-      if (pause && attempt < LOGIN_EMAIL_MAX_ATTEMPTS) await new Promise((r) => setTimeout(r, pause));
-      continue;
-    }
-
-    // Sent. Recording it is separate, so a database hiccup never re-sends the email.
-    try {
-      await update(
-        "enrollments",
-        { id: o.enrollmentId },
-        { loginSentAt: new Date().toISOString(), loginEmailAttempts: failures, loginEmailError: null },
-      );
-    } catch (err) {
-      console.error("[login-email] sent, but could not record it", err);
-    }
-    return true;
-  }
-  return false;
+function installmentDate(paidAt: string, scheduled?: string | null) {
+  const date = new Date(scheduled ? scheduled + "T12:00:00Z" : paidAt);
+  if (!scheduled) date.setUTCDate(date.getUTCDate() + 42);
+  return date.toLocaleDateString("en-US", { dateStyle: "long", timeZone: scheduled ? "UTC" : "America/New_York" });
 }
 
-async function recordFailure(enrollmentId: string, failures: number, error: string) {
+// The SQL claim checks the cohort gate and excludes already sent or signed-in students.
+// Missing migrations and database errors must never fall through to a send.
+export async function sendLoginEmail(o: LoginEmail, previousFailures = 0): Promise<"sent" | "held" | "failed"> {
   try {
-    await update(
-      "enrollments",
-      { id: enrollmentId },
-      { loginEmailAttempts: failures, loginEmailError: error.slice(0, 500) },
-    );
-  } catch (err) {
-    console.error("[login-email] could not record the failed attempt", err);
+    const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const password = generatePassword();
+    const { data: claim, error } = await db.rpc("claim_welcome_email", {
+      student_id: o.enrollmentId, cohort_name: o.cohortLabel, new_hash: hashPassword(password),
+    });
+    if (error) throw error;
+    if (!claim) return "held";
+
+    const message = { to: o.to, replyTo: o.replyTo, ...welcomeEmail({ ...o, password }) };
+    let failures = previousFailures;
+    let sent = false;
+    for (let attempt = 0; attempt < LOGIN_EMAIL_MAX_ATTEMPTS; attempt++) {
+      const gate = await db.from("welcome_email_controls").select("enabled").eq("cohort", o.cohortLabel).maybeSingle();
+      if (gate.error || !gate.data?.enabled) break;
+      try {
+        await sendMail(message, "welcome-" + claim);
+        sent = true;
+        break;
+      } catch {
+        failures++;
+        if (PAUSES_MS[attempt]) await new Promise(r => setTimeout(r, PAUSES_MS[attempt]));
+      }
+    }
+    const saved = await db.from("enrollments").update({
+      login_claim_id: null, login_claimed_at: null, login_email_attempts: failures,
+      login_email_error: sent ? null : failures ? "Welcome email could not be sent." : null,
+      ...(sent ? { login_sent_at: new Date().toISOString() } : {}),
+    }).eq("id", o.enrollmentId).eq("login_claim_id", claim).select("id").single();
+    if (saved.error) throw saved.error;
+    return sent ? "sent" : failures ? "failed" : "held";
+  } catch {
+    console.error("[login-email] Check welcome email configuration or delivery state", o.enrollmentId);
+    return "held";
   }
 }
 
-function welcomeEmail(o: LoginEmail) {
+function welcomeEmail(o: LoginEmail & { password: string }) {
   const { cohort } = o;
   const first = o.name?.trim().split(/\s+/)[0];
   const starts = new Date(`${cohort.trainingStarts}T12:00:00Z`).toLocaleDateString("en-US", {
@@ -85,8 +83,8 @@ function welcomeEmail(o: LoginEmail) {
   const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
   const amount = usd(Number(o.amount ?? (o.plan === "plan" ? tuition.planInstallment : tuition.full)));
   const payment =
-    o.plan === "plan"
-      ? `${amount} (payment plan, instalment 1 of ${tuition.planPayments}). Your second payment is taken at week 6.`
+    o.plan === "plan" && o.balance !== 0
+      ? `${amount} (payment plan, instalment 1 of ${tuition.planPayments}). Your second payment of ${usd(o.balance ?? Number(o.amount))} is scheduled for ${installmentDate(o.paidAt, o.scheduled)}.`
       : `${amount} (paid in full)`;
   return renderEmail({
     subject: `You're enrolled: ${cohort.name}, your academy login`,
