@@ -9,6 +9,7 @@ import {
   type Webinar,
 } from "@/content/site";
 import { getSettings } from "@/lib/store";
+import { getSystemeWebinar } from "@/lib/systeme-webinar";
 
 /**
  * Editable site content: cohort dates, events, testimonials and contact
@@ -176,6 +177,11 @@ export async function getContent(): Promise<SiteContent> {
   "use cache";
   cacheTag(CONTENT_TAG);
   cacheLife("minutes");
+  const [content, systeme] = await Promise.all([loadSaved(), getSystemeWebinar()]);
+  return withSystemeWebinar(content, systeme);
+}
+
+async function loadSaved(): Promise<SiteContent> {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY) return DEFAULT_CONTENT;
   try {
     return build(await getSettings("content."));
@@ -183,4 +189,22 @@ export async function getContent(): Promise<SiteContent> {
     console.error("[content] could not read site content, using defaults", err);
     return DEFAULT_CONTENT;
   }
+}
+
+/**
+ * Adds the webinar set on the systeme.io page (lib/systeme-webinar.ts) to the
+ * events, so changing the date there updates the site with no admin edit. An
+ * event saved in /regal-academy on the same day wins, so it can still be
+ * overridden by hand. Respects the events on/off switch.
+ */
+function withSystemeWebinar(content: SiteContent, systeme: Webinar | null): SiteContent {
+  if (!systeme || !content.events.enabled) return content;
+  const day = (iso: string) => iso.slice(0, 10);
+  const startDay = new Date(systeme.start).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const taken = content.events.items.some(
+    (e) => new Date(e.start).toLocaleDateString("en-CA", { timeZone: "America/New_York" }) === startDay || day(e.start) === day(systeme.start),
+  );
+  if (taken) return content;
+  const items = [...content.events.items, systeme].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  return { ...content, events: { ...content.events, items } };
 }
