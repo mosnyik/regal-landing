@@ -38,7 +38,7 @@ export function WebinarBar({ items }: { items: Webinar[] }) {
   const w = useNextWebinar(items);
   if (!w) return null;
   return (
-    <a className="webinar-bar" href={w.registrationUrl}>
+    <a className="webinar-bar" href={w.registrationUrl} target="_blank" rel="noopener noreferrer">
       <span className="webinar-bar-tag">{w.label ?? "Webinar"}</span>
       <span className="webinar-bar-text">
         {w.title} · {shortFmt.format(new Date(w.start))}
@@ -74,7 +74,7 @@ export function WebinarCard({ items, empty = null }: { items: Webinar[]; empty?:
         </div>
       </div>
       <p className="webinar-desc">{w.description}</p>
-      <a className="btn btn-white btn-block" href={w.registrationUrl}>
+      <a className="btn btn-white btn-block" href={w.registrationUrl} target="_blank" rel="noopener noreferrer">
         Register for free {Icons.arrowRight}
       </a>
     </article>
