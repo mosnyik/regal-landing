@@ -12,7 +12,7 @@ export default async function TermsPage() {
       <div className="wrap">
         <p className="kicker">Legal</p>
         <h1>Terms and Conditions</h1>
-        <p className="meta">Effective date: November 1, 2026 · Last updated: November 1, 2026</p>
+        <p className="meta">Effective date: November 1, 2026 · Last updated: December 23, 2026</p>
 
         <div className="notice">
           <p>
@@ -120,7 +120,14 @@ export default async function TermsPage() {
               reschedule class dates, we will notify you by email as early as possible.
             </p>
           </LegalSection>
-          <LegalSection title="4. Educational services and no guarantees">
+          <LegalSection title="4. Promotional offers">
+            <p>
+              From time to time, we may offer promotions with additional terms, including non-refundable deposits. Those
+              terms will be shown to you before you pay. If they conflict with these Terms, including the 7-day refund
+              window in Section 3, the promotional terms control for that offer.
+            </p>
+          </LegalSection>
+          <LegalSection title="5. Educational services and no guarantees">
             <p>
               Our Services are for educational purposes. We work hard to prepare you for Governance, Risk and Compliance
               (GRC) roles, but we do not guarantee employment, interviews, salary, certification, or any specific result.
@@ -132,7 +139,7 @@ export default async function TermsPage() {
               organization.
             </p>
           </LegalSection>
-          <LegalSection title="5. Intellectual property and license">
+          <LegalSection title="6. Intellectual property and license">
             <p>
               All program content, including class materials, slides, labs, templates, recordings, and webinar content, is
               owned by Tzedek Consulting or its licensors and is protected by copyright and other laws.
@@ -144,7 +151,7 @@ export default async function TermsPage() {
               remains yours, but you may not include our proprietary materials when you share it publicly.
             </p>
           </LegalSection>
-          <LegalSection title="6. Live online classes and recordings">
+          <LegalSection title="7. Live online classes and recordings">
             <p>
               Our classes and webinars are delivered live online. You are responsible for having a reliable internet
               connection, a suitable device, and access to the video platform we use.
@@ -156,7 +163,7 @@ export default async function TermsPage() {
               convenience.
             </p>
           </LegalSection>
-          <LegalSection title="7. User conduct and account access">
+          <LegalSection title="8. User conduct and account access">
             <p>You agree not to:</p>
             <ul>
               <li>share your login details, class links, or recordings with anyone else</li>
@@ -166,14 +173,14 @@ export default async function TermsPage() {
             </ul>
             <p>If you violate these rules, we may suspend or end your access without a refund.</p>
           </LegalSection>
-          <LegalSection title="8. Third-party platforms and links">
+          <LegalSection title="9. Third-party platforms and links">
             <p>
               We use third-party services for payments, video classes, website hosting, email, and scheduling. Your use of
               those services may also be governed by their own terms. We are not responsible for outages, errors, or
               actions of third-party platforms, or for the content of any external sites we link to.
             </p>
           </LegalSection>
-          <LegalSection title="9. Disclaimers and limitation of liability">
+          <LegalSection title="10. Disclaimers and limitation of liability">
             <p>
               The Services are provided &quot;as is&quot; and &quot;as available,&quot; without warranties of any kind, to
               the fullest extent the law allows.
@@ -185,14 +192,14 @@ export default async function TermsPage() {
               that the claim relates to.
             </p>
           </LegalSection>
-          <LegalSection title="10. Indemnification">
+          <LegalSection title="11. Indemnification">
             <p>
               You agree to indemnify and hold harmless Tzedek Consulting and its owners, instructors, and contractors from
               any claims, losses, or expenses, including reasonable attorney&apos;s fees, that result from your violation
               of these Terms or of anyone else&apos;s rights.
             </p>
           </LegalSection>
-          <LegalSection title="11. Governing law and general terms">
+          <LegalSection title="12. Governing law and general terms">
             <p>
               These Terms are governed by the laws of the State of Georgia and applicable United States law. Any dispute
               arising from these Terms or the Services will be brought exclusively in the state or federal courts located
@@ -205,7 +212,7 @@ export default async function TermsPage() {
               our Privacy Policy are the entire agreement between you and us about the Services.
             </p>
           </LegalSection>
-          <LegalSection title="12. Contact us">
+          <LegalSection title="13. Contact us">
             <p>If you have questions about these Terms, contact us:</p>
             <p>
               Tzedek Consulting, doing business as Regal Cyber Academy
