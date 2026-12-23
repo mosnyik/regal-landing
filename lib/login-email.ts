@@ -74,7 +74,7 @@ export async function sendLoginEmail(o: LoginEmail, previousFailures = 0): Promi
 }
 
 // "$1,000.00 deposit (non-refundable). Your 2 remaining payments of $2,500.00 are scheduled for May 1 and May 29."
-function depositLine(o: LoginEmail, amount: string, usd: (n: number) => string) {
+function depositLine(o: PaymentSummary, amount: string, usd: (n: number) => string) {
   const d = tuition.deposit;
   const remaining = o.balance ?? d.installment * d.payments;
   if (remaining <= 0) return `${amount} (paid in full)`;
@@ -91,6 +91,19 @@ function depositLine(o: LoginEmail, amount: string, usd: (n: number) => string) 
     : `${amount} paid so far. Your last payment of ${usd(d.installment)} is scheduled for ${dates[0]}.`;
 }
 
+export type PaymentSummary = Pick<LoginEmail, "plan" | "paidAt" | "scheduled" | "balance" | "amount">;
+
+/** "$2,400.00 (payment plan, instalment 1 of 2). Your second payment ..." */
+export function paymentLine(o: PaymentSummary) {
+  const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const amount = usd(Number(o.amount ?? (o.plan === "plan" ? tuition.planInstallment
+    : o.plan === "deposit" ? tuition.deposit.first : tuition.full)));
+  return o.plan === "deposit" ? depositLine(o, amount, usd)
+    : o.plan === "plan" && o.balance !== 0
+      ? `${amount} (payment plan, instalment 1 of ${tuition.planPayments}). Your second payment of ${usd(o.balance ?? Number(o.amount))} is scheduled for ${installmentDate(o.paidAt, o.scheduled)}.`
+      : `${amount} (paid in full)`;
+}
+
 function welcomeEmail(o: LoginEmail & { password: string }) {
   const { cohort } = o;
   const first = o.name?.trim().split(/\s+/)[0];
@@ -98,13 +111,7 @@ function welcomeEmail(o: LoginEmail & { password: string }) {
     dateStyle: "long",
     timeZone: "UTC",
   });
-  const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
-  const amount = usd(Number(o.amount ?? (o.plan === "plan" ? tuition.planInstallment
-    : o.plan === "deposit" ? tuition.deposit.first : tuition.full)));
-  const payment = o.plan === "deposit" ? depositLine(o, amount, usd)
-    : o.plan === "plan" && o.balance !== 0
-      ? `${amount} (payment plan, instalment 1 of ${tuition.planPayments}). Your second payment of ${usd(o.balance ?? Number(o.amount))} is scheduled for ${installmentDate(o.paidAt, o.scheduled)}.`
-      : `${amount} (paid in full)`;
+  const payment = paymentLine(o);
   return renderEmail({
     subject: `You're enrolled: ${cohort.name}, your academy login`,
     preheader: `Your place in the ${cohort.name} is confirmed. Your academy login is inside.`,

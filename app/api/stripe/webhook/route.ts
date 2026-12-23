@@ -2,7 +2,7 @@ import type Stripe from "stripe";
 import { tuition, type PlanKind } from "@/content/site";
 import { getContent } from "@/lib/content";
 import { renderEmail } from "@/lib/email-template";
-import { sendLoginEmail } from "@/lib/login-email";
+import { sendPaymentWelcome } from "@/lib/payment-welcome";
 import { generatePassword, hashPassword } from "@/lib/password";
 import { sendMail } from "@/lib/mail";
 import { applyRegalPayment, update } from "@/lib/store";
@@ -70,22 +70,22 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
       console.warn("[stripe:webhook] Using six-week payment date fallback", enrollmentId);
     }
   }
-  const loginStatus = studentEmail
-    ? await sendLoginEmail({
+  // Every plan: a welcome without login details, sent once, on the first payment
+  // (later instalments never reach this point). Staff release the login later.
+  const welcomeStatus = studentEmail
+    ? await sendPaymentWelcome({
         enrollmentId,
         to: studentEmail,
         replyTo: contact.contactEmail,
-        cohort,
         contactEmail: contact.contactEmail,
+        cohort,
         name,
         plan,
-        username: studentEmail,
-        cohortLabel: cohortRecordLabel,
         paidAt: payment.at,
         scheduled,
         amount,
       })
-    : "held";
+    : null;
 
   // Staff notification.
   try {
@@ -102,7 +102,7 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
               plan === "plan"
                 ? `Instalment 1 of ${tuition.planPayments} paid (payment plan). The second payment is scheduled automatically.`
                 : plan === "deposit"
-                ? `Non-refundable deposit paid. ${tuition.deposit.payments} payments of $${tuition.deposit.installment.toLocaleString("en-US")} follow automatically, every ${tuition.deposit.everyWeeks} weeks${scheduled ? `, from ${scheduled}` : ""}. The student can log in now.`
+                ? `Non-refundable deposit paid. ${tuition.deposit.payments} payments of $${tuition.deposit.installment.toLocaleString("en-US")} follow automatically, every ${tuition.deposit.everyWeeks} weeks${scheduled ? `, from ${scheduled}` : ""}.`
                 : "Tuition paid in full.",
           },
           {
@@ -117,9 +117,9 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
           },
           {
             type: "small",
-            text: loginStatus === "sent" ? "The email provider accepted the student login email."
-              : loginStatus === "failed" ? "Login email failed. Retry in Academy Admin → Students."
-              : "Check welcome email status in Academy Admin → Students.",
+            text: (welcomeStatus === "sent" ? "The student received the welcome email (no login details)."
+              : "The welcome email could not be sent. Contact the student directly.")
+              + " Send their academy login from the academy staff area (Students → Release logins) when the cohort is ready.",
           },
         ],
       }),
