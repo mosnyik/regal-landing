@@ -29,15 +29,37 @@ function timeLabel(startIso: string, endIso: string) {
   return `${fmt(startIso)} – ${fmt(endIso)} ET`;
 }
 
+
+const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+/** Next `weekday` (New York) whose webinar hasn't ended yet, as YYYY-MM-DD. Mirrors the systeme page. */
+export function nextWebinarDate(weekday: string, time: string, now = Date.now()): string {
+  const want = DAYS.indexOf(weekday.trim().toLowerCase());
+  if (want < 0) return "";
+  const today = new Date(now).toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+  const [y, m, d] = today.split("-").map(Number);
+  for (let k = 0; k < 8; k++) {
+    const day = new Date(Date.UTC(y, m - 1, d + k));
+    if (day.getUTCDay() !== want) continue;
+    const iso = day.toISOString().slice(0, 10);
+    const start = zonedToUtcIso(`${iso}T${time.padStart(5, "0")}`, TIME_ZONE);
+    if (start && Date.parse(start) + LENGTH_MINUTES * 60_000 > now) return iso;
+  }
+  return "";
+}
+
 /** Pure parser, exported for testing: page HTML → event, or null. */
-export function parseSystemeWebinar(html: string, registrationUrl: string): Webinar | null {
+export function parseSystemeWebinar(html: string, registrationUrl: string, now = Date.now()): Webinar | null {
   const at = html.indexOf("RG_WEBINAR");
   if (at < 0) return null;
   const box = html.slice(at, at + 3000);
   const title = field(box, "title");
-  const date = field(box, "date");
   const time = field(box, "time");
-  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,2}:\d{2}$/.test(time)) return null;
+  if (!title || !/^\d{1,2}:\d{2}$/.test(time)) return null;
+  let date = field(box, "date");
+  // "auto" (or anything that isn't a date) = the next webinar on `weekday`, same rule as the systeme page.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = nextWebinarDate(field(box, "weekday") || "Wednesday", time, now);
+  if (!date) return null;
   const start = zonedToUtcIso(`${date}T${time.padStart(5, "0")}`, TIME_ZONE);
   if (!start) return null;
   const end = new Date(Date.parse(start) + LENGTH_MINUTES * 60_000).toISOString();
