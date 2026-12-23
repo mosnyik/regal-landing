@@ -12,7 +12,7 @@ import {
   isAdminSession,
 } from "@/lib/admin-session";
 import { ENROLMENT_STATUS_KEY, ENROLMENT_STATUS_TAG } from "@/lib/settings";
-import { type PaymentOption } from "@/content/site";
+import { type PlanKind } from "@/content/site";
 import { getContent } from "@/lib/content";
 import { LOGIN_EMAIL_MAX_ATTEMPTS, sendLoginEmail } from "@/lib/login-email";
 import { getById, setSetting } from "@/lib/store";
@@ -73,7 +73,7 @@ export async function resendLoginEmail(fd: FormData) {
         outcome = "not-allowed";
       } else {
         const email = String(record.email);
-        const plan: PaymentOption = record.paymentPlan === "plan" ? "plan" : "full";
+        const plan: PlanKind = record.paymentPlan === "plan" || record.paymentPlan === "deposit" ? record.paymentPlan : "full";
         const sent = await sendLoginEmail(
           {
             enrollmentId: id,

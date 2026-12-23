@@ -64,7 +64,9 @@ export type TuitionPayment = {
   at: string;
   cents: number;
   currency: string;
-  installment: 1 | 2;
+  installment: 1 | 2 | 3;
+  /** Set for the deposit plan ($1,000 now, then 2 x $2,500 every 4 weeks). */
+  plan?: "deposit";
   failed: boolean;
   email: string;
   name?: string | null;
@@ -78,6 +80,98 @@ export type TuitionPayment = {
 
 const idOf = (v?: string | { id: string } | null) => typeof v === "string" ? v : v?.id;
 const SIX_WEEKS = 42 * 86400;
+const DAY = 86400;
+
+/**
+ * Deposit plan. Its Stripe Payment Link (created in the Dashboard) holds two
+ * items: a one-time deposit and a recurring price every 4 weeks with a 28-day
+ * trial, so the deposit is charged today and the 2 equal payments on day 28
+ * and day 56. The subscription is then cancelled at day 84 (capDepositPlan).
+ *
+ * Env:
+ *   STRIPE_DEPOSIT_LINK      – the Payment Link URL (https://buy.stripe.com/...)
+ *   STRIPE_DEPOSIT_PRICE_ID  – price_... of the recurring $2,500 item
+ */
+function depositPriceId() {
+  return process.env.STRIPE_DEPOSIT_PRICE_ID?.trim() || null;
+}
+
+async function depositLink(session: Stripe.Checkout.Session) {
+  const expected = process.env.STRIPE_DEPOSIT_LINK?.trim();
+  if (!expected || !session.payment_link) return false;
+  const link = typeof session.payment_link === "string"
+    ? await stripe().paymentLinks.retrieve(session.payment_link) : session.payment_link;
+  return link.url === expected;
+}
+
+function isDepositSubscription(sub: Stripe.Subscription) {
+  const price = depositPriceId();
+  return !!price && sub.items.data.length === 1 && sub.items.data[0].price.id === price;
+}
+
+async function capDepositPlan(sub: Stripe.Subscription) {
+  if (sub.status === "canceled" || sub.status === "incomplete_expired") return;
+  const d = tuition.deposit;
+  const item = sub.items.data[0];
+  const recurring = item?.price.recurring;
+  const period = d.everyWeeks * 7 * DAY;
+  if (!isDepositSubscription(sub) || item.quantity !== 1 || item.price.currency !== "usd" ||
+      item.price.unit_amount !== d.installment * 100 || !sub.trial_end || sub.schedule ||
+      sub.collection_method !== "charge_automatically" ||
+      !((recurring?.interval === "week" && recurring.interval_count === d.everyWeeks) ||
+        (recurring?.interval === "day" && recurring.interval_count === d.everyWeeks * 7))) {
+    throw new Error("Unexpected deposit subscription terms: " + sub.id);
+  }
+  // Trial ends at the first $2,500; stop after the second, before a third.
+  const cutoff = sub.trial_end + d.payments * period;
+  if (sub.cancel_at === cutoff) return;
+  if (sub.cancel_at || sub.cancel_at_period_end || cutoff <= Date.now() / 1000) {
+    throw new Error("Review existing cancellation or overdue deposit subscription: " + sub.id);
+  }
+  const updated = await stripe().subscriptions.update(sub.id,
+    { cancel_at: cutoff, proration_behavior: "none" },
+    { idempotencyKey: "regal-deposit-payments-" + sub.id + "-" + cutoff });
+  if (updated.cancel_at !== cutoff) throw new Error("Cancellation not confirmed: " + sub.id);
+}
+
+/** A deposit-plan invoice: the deposit (instalment 1) or one of the 2 equal payments. */
+async function depositInvoice(event: Stripe.Event, invoice: Stripe.Invoice, sub: Stripe.Subscription,
+  base: { event: string; at: string; failed: boolean }, failed: boolean): Promise<TuitionPayment | null> {
+  const d = tuition.deposit;
+  if (!sub.trial_end) throw new Error("Deposit subscription without trial: " + sub.id);
+  const first = invoice.billing_reason === "subscription_create";
+  if (!first && invoice.billing_reason !== "subscription_cycle") return null;
+  const cents = failed ? invoice.amount_due : invoice.amount_paid;
+  if (cents !== (first ? d.first : d.installment) * 100) {
+    throw new Error("Unexpected deposit invoice amount: " + invoice.id);
+  }
+  let installment: 1 | 2 | 3 = 1;
+  if (!first) {
+    const line = invoice.lines.data.find(l => l.amount === d.installment * 100);
+    const start = line?.period.start;
+    const n = start == null ? NaN : Math.round((start - sub.trial_end) / (d.everyWeeks * 7 * DAY));
+    if (n !== 0 && n !== 1) throw new Error("Deposit invoice outside the 2 payments: " + invoice.id);
+    installment = n === 0 ? 2 : 3;
+  }
+  const session = (await stripe().checkout.sessions.list({ subscription: sub.id, limit: 1 })).data[0];
+  if (!session) {
+    if (first && !failed && event.created > Date.now() / 1000 - 300) {
+      throw new Error("Waiting for checkout session: " + sub.id);
+    }
+    if (first) return null;
+  } else if (!(await depositLink(session))) {
+    return null;
+  }
+  if (first) await capDepositPlan(sub);
+  const paid = invoice.payments?.data.find(payment => payment.status === "paid");
+  return { ...base, failed, source: "website", plan: "deposit", subscription: sub.id,
+    invoice: invoice.id, session: session?.id,
+    intent: paid?.payment.payment_intent ? idOf(paid.payment.payment_intent) : undefined,
+    cents, currency: invoice.currency, installment,
+    email: session?.customer_details?.email || invoice.customer_email || "",
+    name: session?.customer_details?.name || invoice.customer_name,
+    phone: session?.customer_details?.phone || invoice.customer_phone };
+}
 
 // Optional overrides let a sandbox use its own Payment Links. Never trust
 // client_reference_id, email or a matching amount as proof of the product.
@@ -140,6 +234,7 @@ export async function tuitionPayment(event: Stripe.Event): Promise<TuitionPaymen
     if (s.mode === "subscription") {
       const sub = idOf(s.subscription);
       if (sub && await websiteLink(s, "plan")) await capWebsitePlan(await stripe().subscriptions.retrieve(sub));
+      else if (sub && await depositLink(s)) await capDepositPlan(await stripe().subscriptions.retrieve(sub));
       return null; // Only invoices credit subscriptions, including installment one.
     }
     if (s.mode !== "payment" || s.payment_status !== "paid" || s.currency !== "usd") return null;
@@ -182,7 +277,16 @@ export async function tuitionPayment(event: Stripe.Event): Promise<TuitionPaymen
   if (event.type !== "invoice.payment_succeeded" && event.type !== "invoice.payment_failed") return null;
   const failed = event.type === "invoice.payment_failed";
   const snapshot = event.data.object;
-  if (snapshot.currency !== "usd" || ![300000, 240000].includes(snapshot.amount_due)) return null;
+  if (snapshot.currency !== "usd") return null;
+  if (depositPriceId() && [tuition.deposit.first * 100, tuition.deposit.installment * 100].includes(snapshot.amount_due)) {
+    const invoice = await stripe().invoices.retrieve(snapshot.id);
+    const subId = idOf(invoice.parent?.subscription_details?.subscription);
+    if (subId && invoice.currency === "usd" && !(failed && invoice.status === "paid") && (failed || invoice.status === "paid")) {
+      const sub = await stripe().subscriptions.retrieve(subId);
+      if (isDepositSubscription(sub)) return depositInvoice(event, invoice, sub, base, failed);
+    }
+  }
+  if (![300000, 240000].includes(snapshot.amount_due)) return null;
   // Read through the SDK so older endpoint snapshot formats also work.
   const invoice = await stripe().invoices.retrieve(snapshot.id);
   const subscription = idOf(invoice.parent?.subscription_details?.subscription);

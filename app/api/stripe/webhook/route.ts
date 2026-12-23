@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { tuition, type PaymentOption } from "@/content/site";
+import { tuition, type PlanKind } from "@/content/site";
 import { getContent } from "@/lib/content";
 import { renderEmail } from "@/lib/email-template";
 import { sendLoginEmail } from "@/lib/login-email";
@@ -7,6 +7,7 @@ import { generatePassword, hashPassword } from "@/lib/password";
 import { sendMail } from "@/lib/mail";
 import { applyRegalPayment, update } from "@/lib/store";
 import { stripe, tuitionPayment } from "@/lib/stripe";
+import { markSystemeEnrolled } from "@/lib/systeme-contact";
 
 // Snapshot events: checkout.session.completed, checkout.session.async_payment_succeeded,
 // payment_intent.succeeded, invoice.payment_succeeded and invoice.payment_failed.
@@ -47,7 +48,9 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
   }
   if (result.action !== "registered") return;
 
-  const plan: PaymentOption = payment.subscription ? "plan" : "full";
+  const plan: PlanKind = payment.plan === "deposit" ? "deposit" : payment.subscription ? "plan" : "full";
+  // Deposit buyers pay outside Systeme.io, so tag them there (stops the last-chance emails).
+  if (plan === "deposit" && studentEmail) await markSystemeEnrolled(studentEmail);
   const enrollmentId = result.id;
   const name = result.name || undefined;
 
@@ -55,8 +58,9 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
   let scheduled: string | undefined;
   if (payment.subscription && payment.invoice) {
     try {
-      const invoice = await stripe().invoices.retrieve(payment.invoice);
-      const end = invoice.lines.data[0]?.period.end;
+      const end = plan === "deposit"
+        ? (await stripe().subscriptions.retrieve(payment.subscription)).trial_end
+        : (await stripe().invoices.retrieve(payment.invoice)).lines.data[0]?.period.end;
       if (end) {
         const day = new Date(end * 1000);
         scheduled = day.toLocaleDateString("sv-SE", { timeZone: "America/New_York" });
@@ -88,14 +92,17 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
     await sendMail({
       to: contact.enrolmentEmail,
       ...renderEmail({
-        subject: `${plan === "plan" ? "Payment plan, instalment 1 received" : "Payment received"}: ${name ?? studentEmail}`,
-        title: plan === "plan" ? "Instalment 1 received" : "Payment received",
+        subject: `${plan === "plan" ? "Payment plan, instalment 1 received"
+          : plan === "deposit" ? "Deposit received" : "Payment received"}: ${name ?? studentEmail}`,
+        title: plan === "plan" ? "Instalment 1 received" : plan === "deposit" ? "Deposit received" : "Payment received",
         blocks: [
           {
             type: "p",
             text:
               plan === "plan"
                 ? `Instalment 1 of ${tuition.planPayments} paid (payment plan). The second payment is scheduled automatically.`
+                : plan === "deposit"
+                ? `Non-refundable deposit paid. ${tuition.deposit.payments} payments of $${tuition.deposit.installment.toLocaleString("en-US")} follow automatically, every ${tuition.deposit.everyWeeks} weeks${scheduled ? `, from ${scheduled}` : ""}. The student can log in now.`
                 : "Tuition paid in full.",
           },
           {

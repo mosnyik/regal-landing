@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import { site, tuition, type PaymentOption } from "@/content/site";
+import { site, tuition, type PlanKind } from "@/content/site";
 import type { Cohort } from "@/lib/content";
 import { renderEmail } from "@/lib/email-template";
 import { sendMail } from "@/lib/mail";
@@ -16,7 +16,7 @@ export type LoginEmail = {
   cohort: Cohort;
   contactEmail: string;
   name?: string;
-  plan: PaymentOption;
+  plan: PlanKind;
   username: string;
   cohortLabel: string;
   paidAt: string;
@@ -73,6 +73,24 @@ export async function sendLoginEmail(o: LoginEmail, previousFailures = 0): Promi
   }
 }
 
+// "$1,000.00 deposit (non-refundable). Your 2 remaining payments of $2,500.00 are scheduled for May 1 and May 29."
+function depositLine(o: LoginEmail, amount: string, usd: (n: number) => string) {
+  const d = tuition.deposit;
+  const remaining = o.balance ?? d.installment * d.payments;
+  if (remaining <= 0) return `${amount} (paid in full)`;
+  const first = new Date(o.scheduled ? o.scheduled + "T12:00:00Z" : o.paidAt);
+  if (!o.scheduled) first.setUTCDate(first.getUTCDate() + d.everyWeeks * 7);
+  const left = Math.round(remaining / d.installment);
+  const dates = Array.from({ length: left }, (_, i) => {
+    const day = new Date(first);
+    day.setUTCDate(day.getUTCDate() + i * d.everyWeeks * 7);
+    return day.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  });
+  return left === d.payments
+    ? `${amount} deposit (non-refundable). Your ${left} remaining payments of ${usd(d.installment)} are scheduled for ${dates.join(" and ")}.`
+    : `${amount} paid so far. Your last payment of ${usd(d.installment)} is scheduled for ${dates[0]}.`;
+}
+
 function welcomeEmail(o: LoginEmail & { password: string }) {
   const { cohort } = o;
   const first = o.name?.trim().split(/\s+/)[0];
@@ -81,9 +99,10 @@ function welcomeEmail(o: LoginEmail & { password: string }) {
     timeZone: "UTC",
   });
   const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
-  const amount = usd(Number(o.amount ?? (o.plan === "plan" ? tuition.planInstallment : tuition.full)));
-  const payment =
-    o.plan === "plan" && o.balance !== 0
+  const amount = usd(Number(o.amount ?? (o.plan === "plan" ? tuition.planInstallment
+    : o.plan === "deposit" ? tuition.deposit.first : tuition.full)));
+  const payment = o.plan === "deposit" ? depositLine(o, amount, usd)
+    : o.plan === "plan" && o.balance !== 0
       ? `${amount} (payment plan, instalment 1 of ${tuition.planPayments}). Your second payment of ${usd(o.balance ?? Number(o.amount))} is scheduled for ${installmentDate(o.paidAt, o.scheduled)}.`
       : `${amount} (paid in full)`;
   return renderEmail({

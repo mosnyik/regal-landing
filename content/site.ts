@@ -300,6 +300,12 @@ export const tuition = {
   planPayments: 2,
   /** When the plan payments are taken. */
   planSchedule: "before the start date and at week 6",
+  /**
+   * Deposit plan, sold from the webinar checkout through its own Stripe Payment
+   * Link: a non-refundable deposit now, then equal payments every few weeks.
+   * Keep in sync with that Payment Link (lib/stripe.ts) and apply_regal_payment.
+   */
+  deposit: { first: 1000, installment: 2500, payments: 2, everyWeeks: 4 },
   webinarPrice: 5000,
   webinarWindowHours: 48,
   /** "How quickly could your investment pay off?" */
@@ -313,6 +319,9 @@ export const tuition = {
 };
 
 export type PaymentOption = "full" | "plan";
+
+/** Every way a student can pay. "deposit" is sold only through its own Stripe Payment Link. */
+export type PlanKind = PaymentOption | "deposit";
 
 /** `home: true` = also shown in the short FAQ on the home page (keep it to 4–5). */
 export type Faq = { q: string; a: string; home?: boolean };

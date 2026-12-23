@@ -15,7 +15,7 @@ create table if not exists public.enrollments (
   consent           boolean not null default false,
   -- Payment columns stay empty until Stripe confirms the payment.
   cohort            text,
-  payment_plan      text check (payment_plan in ('full', 'plan')),
+  payment_plan      text check (payment_plan in ('full', 'plan', 'deposit')),
   payment_status    text,
   paid_at           timestamptz,
   stripe_session_id text,
@@ -107,7 +107,7 @@ create table if not exists public.payments (
   stripe_invoice_id text unique,
   stripe_payment_intent_id text unique,
   stripe_event_id text not null unique,
-  installment smallint not null check (installment in (1,2)),
+  installment smallint not null check (installment in (1,2,3)),
   amount numeric(10,2) not null check (amount > 0),
   currency text not null check (currency = 'usd'),
   status text not null check (status in ('failed','paid')),
@@ -137,8 +137,15 @@ declare
   happened timestamptz := (p->>'at')::timestamptz;
   failed boolean := (p->>'failed')::boolean;
   target uuid := (p->>'enrollmentId')::uuid;
+  -- Deposit plan: $1,000 non-refundable deposit, then 2 x $2,500 every 4 weeks.
+  deposit boolean := p->>'plan' = 'deposit';
 begin
-  if p->>'currency' is distinct from 'usd' or part not in (1,2)
+  if p->>'currency' is distinct from 'usd' then raise exception 'Invalid tuition payment'; end if;
+  if deposit then
+    if source_name <> 'website' or sub is null or inv is null or part not in (1,2,3)
+       or value_usd <> (case when part = 1 then 1000 else 2500 end)
+    then raise exception 'Invalid deposit plan payment'; end if;
+  elsif part not in (1,2)
      or (sub is null and part <> 1) or (sub is not null and inv is null)
      or value_usd <> (case when source_name = 'website' then
         case when sub is null then 5500 else 3000 end
@@ -161,7 +168,17 @@ begin
   end if;
 
   if not failed then
-    if part = 2 then
+    if deposit and part > 1 then
+      if student.id is null then raise exception 'Deposit not yet recorded'; end if;
+      if student.payment_plan is distinct from 'deposit'
+         or student.payment_status <> (case when part = 2 then 'deposit-paid' else 'instalment-2-paid' end) then
+        return '{"action":"duplicate"}';
+      end if;
+      update public.enrollments set
+        amount_paid = amount_paid + value_usd,
+        payment_status = case when part = 2 then 'instalment-2-paid' else 'paid' end
+        where id = student.id;
+    elsif part = 2 then
       if student.id is null then raise exception 'First installment not yet recorded'; end if;
       if student.payment_source <> source_name or student.payment_status <> 'instalment-1-paid'
          or student.amount_paid <> value_usd or student.expected_amount <> value_usd * 2 then
@@ -186,10 +203,10 @@ begin
       end if;
       update public.enrollments set
         payment_source = source_name, stripe_subscription_id = sub, stripe_session_id = p->>'session',
-        payment_plan = case when sub is null then 'full' else 'plan' end,
-        payment_status = case when sub is null then 'paid' else 'instalment-1-paid' end,
+        payment_plan = case when deposit then 'deposit' when sub is null then 'full' else 'plan' end,
+        payment_status = case when deposit then 'deposit-paid' when sub is null then 'paid' else 'instalment-1-paid' end,
         cohort = p->>'cohort', paid_at = happened, currency = 'usd', amount_paid = value_usd,
-        expected_amount = case when sub is null then value_usd else 2 * value_usd end,
+        expected_amount = case when deposit then 6000 when sub is null then value_usd else 2 * value_usd end,
         username = address, password_hash = p->>'passwordHash', must_change_password = true
         where id = student.id;
     end if;
@@ -203,7 +220,7 @@ begin
   on conflict (stripe_invoice_id) do update set
     enrollment_id = excluded.enrollment_id, stripe_payment_intent_id = excluded.stripe_payment_intent_id,
     stripe_event_id = excluded.stripe_event_id, status = excluded.status, paid_at = excluded.paid_at;
-  return jsonb_build_object('action',case when failed then 'failed' when part = 2 then 'completed' else 'registered' end,
+  return jsonb_build_object('action',case when failed then 'failed' when part > 1 then 'completed' else 'registered' end,
     'id',student.id,'name',student.full_name);
 end;
 $$;
