@@ -25,33 +25,35 @@ export async function sendPaymentWelcome(o: {
   const { cohort } = o;
   const first = o.name?.trim().split(/\s+/)[0];
   const starts = new Date(`${cohort.trainingStarts}T12:00:00Z`).toLocaleDateString("en-US", {
-    dateStyle: "long",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
     timeZone: "UTC",
   });
   const message = renderEmail({
-    subject: `Welcome to Regal Cyber Academy: your seat in the ${cohort.name} is confirmed`,
+    subject: `You're in! Welcome to the program${first ? `, ${first}` : ""}`,
     preheader: "Your payment is confirmed. Your joining details follow in the coming weeks.",
     title: `Welcome to Regal Cyber Academy${first ? `, ${first}` : ""}`,
     blocks: [
-      { type: "p", text: `Your seat in the ${cohort.name} is confirmed. We're glad to have you, and we can't wait to start.` },
+      { type: "p", text: `Congratulations! Your seat in the ${cohort.name} is officially confirmed. We're glad to have you on board!` },
       {
         type: "details",
         rows: [
           ["Payment", paymentLine(o)],
-          ["Training starts", starts],
+          ["Training starts", `${starts} and classes are weekly`],
           ["Program", `${cohort.duration}, ${cohort.format.toLowerCase()}`],
         ],
       },
       { type: "heading", text: "What happens next" },
       {
         type: "p",
-        text: "In the coming weeks, before your start date, we'll email you everything you need to join: your academy login and how to get into your first class. There's nothing you need to do until then.",
+        text: "In the coming weeks before your start date, we'll email you everything you need to join: your academy portal login and how to get into your first class, so keep an eye out for that email. There's nothing you need to do until then.",
       },
-      {
-        type: "small",
-        text: `Stripe sends your payment receipt separately. Questions? Reply to this email or write to ${o.contactEmail}.`,
-      },
-      { type: "p", text: "See you soon,\nRegal Cyber Academy" },
+      { type: "p", text: `To make sure it reaches you, add ${o.contactEmail} to your contacts.` },
+      { type: "p", text: "Your receipt comes in a separate email." },
+      { type: "p", text: `Questions? Reply to this email or write to ${o.contactEmail}.` },
+      { type: "p", text: "Coach Debbie" },
     ],
   });
   try {
