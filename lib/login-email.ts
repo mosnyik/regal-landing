@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import { site, tuition, type PlanKind } from "@/content/site";
+import { depositPlanFor, site, tuition, type PlanKind } from "@/content/site";
 import type { Cohort } from "@/lib/content";
 import { renderEmail } from "@/lib/email-template";
 import { sendMail } from "@/lib/mail";
@@ -73,9 +73,9 @@ export async function sendLoginEmail(o: LoginEmail, previousFailures = 0): Promi
   }
 }
 
-// "$1,000.00 deposit (non-refundable). Your 2 remaining payments of $2,500.00 are scheduled for May 1 and May 29."
+// "$1,500.00 deposit (non-refundable). Your 2 remaining payments of $2,000.00 are scheduled for May 1 and May 29."
 function depositLine(o: PaymentSummary, amount: string, usd: (n: number) => string) {
-  const d = tuition.deposit;
+  const d = depositPlanFor(Number(o.amount), o.balance);
   const remaining = o.balance ?? d.installment * d.payments;
   if (remaining <= 0) return `${amount} (paid in full)`;
   const first = new Date(o.scheduled ? o.scheduled + "T12:00:00Z" : o.paidAt);
@@ -83,7 +83,7 @@ function depositLine(o: PaymentSummary, amount: string, usd: (n: number) => stri
   const left = Math.round(remaining / d.installment);
   const dates = Array.from({ length: left }, (_, i) => {
     const day = new Date(first);
-    day.setUTCDate(day.getUTCDate() + i * d.everyWeeks * 7);
+    day.setUTCDate(day.getUTCDate() + (d.payments - left + i) * d.everyWeeks * 7);
     return day.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   });
   return left === d.payments
@@ -97,7 +97,7 @@ export type PaymentSummary = Pick<LoginEmail, "plan" | "paidAt" | "scheduled" | 
 export function paymentLine(o: PaymentSummary) {
   const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
   const amount = usd(Number(o.amount ?? (o.plan === "plan" ? tuition.planInstallment
-    : o.plan === "deposit" ? tuition.deposit.first : tuition.full)));
+    : o.plan === "deposit" ? tuition.depositPlans[0].first : tuition.full)));
   return o.plan === "deposit" ? depositLine(o, amount, usd)
     : o.plan === "plan" && o.balance !== 0
       ? `${amount} (payment plan, instalment 1 of ${tuition.planPayments}). Your second payment of ${usd(o.balance ?? Number(o.amount))} is scheduled for ${installmentDate(o.paidAt, o.scheduled)}.`

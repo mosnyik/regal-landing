@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { tuition, type PlanKind } from "@/content/site";
+import { depositPlanFor, tuition, type PlanKind } from "@/content/site";
 import { getContent } from "@/lib/content";
 import { renderEmail } from "@/lib/email-template";
 import { sendPaymentWelcome } from "@/lib/payment-welcome";
@@ -39,6 +39,7 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
   const studentEmail = payment.email.trim().toLowerCase();
   const amount = (payment.cents / 100).toFixed(2);
   const reference = payment.invoice ?? payment.intent;
+  const deposit = depositPlanFor(payment.cents / 100);
   const result = await applyRegalPayment({
     ...payment, email: studentEmail, cohort: cohortRecordLabel,
     passwordHash: password ? hashPassword(password) : undefined,
@@ -102,7 +103,7 @@ async function recordPayment(payment: NonNullable<Awaited<ReturnType<typeof tuit
               plan === "plan"
                 ? `Instalment 1 of ${tuition.planPayments} paid (payment plan). The second payment is scheduled automatically.`
                 : plan === "deposit"
-                ? `Non-refundable deposit paid. ${tuition.deposit.payments} payments of $${tuition.deposit.installment.toLocaleString("en-US")} follow automatically, every ${tuition.deposit.everyWeeks} weeks${scheduled ? `, from ${scheduled}` : ""}.`
+                ? `Non-refundable deposit paid. ${deposit.payments} payments of $${deposit.installment.toLocaleString("en-US")} follow automatically, every ${deposit.everyWeeks} weeks${scheduled ? `, from ${scheduled}` : ""}.`
                 : "Tuition paid in full.",
           },
           {

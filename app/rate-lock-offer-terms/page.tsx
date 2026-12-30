@@ -15,7 +15,7 @@ export default function RateLockTermsPage() {
       <div className="wrap">
         <p className="kicker">Legal</p>
         <h1>Rate-Lock Offer Terms</h1>
-        <p className="meta">Last updated: December 23, 2026</p>
+        <p className="meta">Last updated: December 31, 2026</p>
 
         <div className="notice">
           <p>
@@ -34,13 +34,13 @@ export default function RateLockTermsPage() {
           </LegalSection>
           <LegalSection title="2. Locking in your price" open>
             <p>
-              Pay the $1,000 deposit before the offer deadline to lock in the program price shown. The deposit is credited
+              Pay the deposit shown on the payment page before the offer deadline to lock in the program price shown. The deposit is credited
               toward that price.
             </p>
           </LegalSection>
           <LegalSection title="3. Non-refundable deposit" open>
             <p>
-              The $1,000 deposit is non-refundable once paid, even if you withdraw before class starts or during the 7-day
+              The deposit is non-refundable once paid, even if you withdraw before class starts or during the 7-day
               refund window. The only exceptions are if we cancel your cohort before it starts or if the law requires a
               refund.
             </p>

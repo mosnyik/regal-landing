@@ -301,11 +301,15 @@ export const tuition = {
   /** When the plan payments are taken. */
   planSchedule: "before the start date and at week 6",
   /**
-   * Deposit plan, sold from the webinar checkout through its own Stripe Payment
-   * Link: a non-refundable deposit now, then equal payments every few weeks.
-   * Keep in sync with that Payment Link (lib/stripe.ts) and apply_regal_payment.
+   * Deposit plans, sold from the webinar checkout through their own Stripe Payment
+   * Links: a non-refundable deposit now, then equal payments every few weeks.
+   * The first is the one on sale. Keep older ones: their buyers are still paying.
+   * Keep in sync with the Payment Links (lib/stripe.ts) and apply_regal_payment.
    */
-  deposit: { first: 1000, installment: 2500, payments: 2, everyWeeks: 4 },
+  depositPlans: [
+    { first: 1500, installment: 2000, payments: 2, everyWeeks: 4 }, // $5,500
+    { first: 1000, installment: 2500, payments: 2, everyWeeks: 4 }, // $6,000, the earlier offer
+  ],
   webinarPrice: 5000,
   webinarWindowHours: 48,
   /** "How quickly could your investment pay off?" */
@@ -322,6 +326,15 @@ export type PaymentOption = "full" | "plan";
 
 /** Every way a student can pay. "deposit" is sold only through its own Stripe Payment Link. */
 export type PlanKind = PaymentOption | "deposit";
+
+export type DepositPlan = (typeof tuition.depositPlans)[number];
+
+/** The deposit plan a student is on, from what they paid and (if known) still owe. */
+export function depositPlanFor(paid: number, balance?: number): DepositPlan {
+  return tuition.depositPlans.find(d => balance == null
+    ? d.first === paid
+    : d.first + d.installment * d.payments === paid + balance) ?? tuition.depositPlans[0];
+}
 
 /** `home: true` = also shown in the short FAQ on the home page (keep it to 4–5). */
 export type Faq = { q: string; a: string; home?: boolean };

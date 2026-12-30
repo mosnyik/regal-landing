@@ -137,13 +137,14 @@ declare
   happened timestamptz := (p->>'at')::timestamptz;
   failed boolean := (p->>'failed')::boolean;
   target uuid := (p->>'enrollmentId')::uuid;
-  -- Deposit plan: $1,000 non-refundable deposit, then 2 x $2,500 every 4 weeks.
+  -- Deposit plans: $1,500 then 2 x $2,000 ($5,500), or the earlier $1,000 then 2 x $2,500 ($6,000).
+  -- The deposit is non-refundable; the equal payments are 4 weeks apart.
   deposit boolean := p->>'plan' = 'deposit';
 begin
   if p->>'currency' is distinct from 'usd' then raise exception 'Invalid tuition payment'; end if;
   if deposit then
     if source_name <> 'website' or sub is null or inv is null or part not in (1,2,3)
-       or value_usd <> (case when part = 1 then 1000 else 2500 end)
+       or (part = 1 and value_usd not in (1500, 1000)) or (part > 1 and value_usd not in (2000, 2500))
     then raise exception 'Invalid deposit plan payment'; end if;
   elsif part not in (1,2)
      or (sub is null and part <> 1) or (sub is not null and inv is null)
@@ -155,6 +156,10 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(coalesce(sub, intent, inv), 1));
   if sub is not null then
     select * into student from public.enrollments where stripe_subscription_id = sub for update;
+  end if;
+  if deposit and part > 1 and student.id is not null
+     and value_usd is distinct from (case student.expected_amount when 5500 then 2000 when 6000 then 2500 end) then
+    raise exception 'Payment does not match the deposit plan';
   end if;
   select * into prior from public.payments
     where stripe_invoice_id = inv or stripe_payment_intent_id = intent or stripe_event_id = p->>'event'
@@ -206,7 +211,7 @@ begin
         payment_plan = case when deposit then 'deposit' when sub is null then 'full' else 'plan' end,
         payment_status = case when deposit then 'deposit-paid' when sub is null then 'paid' else 'instalment-1-paid' end,
         cohort = p->>'cohort', paid_at = happened, currency = 'usd', amount_paid = value_usd,
-        expected_amount = case when deposit then 6000 when sub is null then value_usd else 2 * value_usd end,
+        expected_amount = case when deposit and value_usd = 1500 then 5500 when deposit then 6000 when sub is null then value_usd else 2 * value_usd end,
         username = address, password_hash = p->>'passwordHash', must_change_password = true
         where id = student.id;
     end if;
