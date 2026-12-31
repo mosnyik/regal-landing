@@ -88,25 +88,39 @@ const DAY = 86400;
  * trial, so the deposit is charged today and the 2 equal payments on day 28
  * and day 56. The subscription is then cancelled at day 84 (capDepositPlan).
  *
- * Keyed by the recurring price ID. Keep the earlier plan until its last buyer
- * has finished paying.
+ * Env, for the plan on sale:
+ *   STRIPE_DEPOSIT_LINK      – the Payment Link URL (https://buy.stripe.com/...)
+ *   STRIPE_DEPOSIT_PRICE_ID  – price_... of the recurring $2,000 item
+ *
+ * Both plans are also listed here by their Stripe IDs, so a missing or outdated
+ * env never stops a payment from being recorded or capped. First match wins.
  */
-const DEPOSIT_PLANS: Record<string, { link: string; terms: DepositPlan }> = {
-  // $1,500, then 2 x $2,000
-  price_1UsW0RIA6UDhSXOs07E05l0z: {
-    link: "https://buy.stripe.com/aFacN63dIacX6rQ6jHaVa04", terms: tuition.depositPlans[0],
+const DEPOSIT_PLANS: { priceId?: string; link?: string; terms: DepositPlan }[] = [
+  // $1,000, then 2 x $2,500 (earlier offer)
+  {
+    priceId: "price_1UpusIIA6UDhSXOszdCvuTmr",
+    link: "https://buy.stripe.com/7sY6oI15Acl5dUi8rPaVa03",
+    terms: tuition.depositPlans[1],
   },
-  // $1,000, then 2 x $2,500
-  price_1UpusIIA6UDhSXOszdCvuTmr: {
-    link: "https://buy.stripe.com/7sY6oI15Acl5dUi8rPaVa03", terms: tuition.depositPlans[1],
+  // $1,500, then 2 x $2,000 (on sale)
+  {
+    priceId: "price_1UsW0RIA6UDhSXOs07E05l0z",
+    link: "https://buy.stripe.com/aFacN63dIacX6rQ6jHaVa04",
+    terms: tuition.depositPlans[0],
   },
-};
+  {
+    priceId: process.env.STRIPE_DEPOSIT_PRICE_ID?.trim(),
+    link: process.env.STRIPE_DEPOSIT_LINK?.trim(),
+    terms: tuition.depositPlans[0],
+  },
+];
 
 const DEPOSIT_AMOUNTS = tuition.depositPlans.flatMap(d => [d.first * 100, d.installment * 100]);
 
 /** The deposit plan a subscription belongs to, or null when it is something else. */
 function depositPlanOf(sub: Stripe.Subscription) {
-  return sub.items.data.length === 1 ? DEPOSIT_PLANS[sub.items.data[0].price.id] ?? null : null;
+  const items = sub.items.data;
+  return items.length === 1 ? DEPOSIT_PLANS.find(plan => plan.priceId === items[0].price.id) ?? null : null;
 }
 
 /** True when the checkout came from a deposit Payment Link (a given one, or any). */
@@ -114,7 +128,7 @@ async function depositLink(session: Stripe.Checkout.Session, expected?: string) 
   if (!session.payment_link) return false;
   const link = typeof session.payment_link === "string"
     ? await stripe().paymentLinks.retrieve(session.payment_link) : session.payment_link;
-  return expected ? link.url === expected : Object.values(DEPOSIT_PLANS).some(plan => plan.link === link.url);
+  return expected ? link.url === expected : DEPOSIT_PLANS.some(plan => plan.link === link.url);
 }
 
 async function capDepositPlan(sub: Stripe.Subscription) {
